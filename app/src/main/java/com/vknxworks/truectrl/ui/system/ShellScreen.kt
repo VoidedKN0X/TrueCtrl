@@ -1,6 +1,5 @@
 package com.vknxworks.truectrl.ui.system
 
-import androidx.compose.ui.graphics.Color
 import com.vknxworks.truectrl.ui.components.topDivider
 import com.vknxworks.truectrl.ui.theme.AlwaysDark
 import com.vknxworks.truectrl.ui.theme.CtrlColors
@@ -451,8 +450,8 @@ private fun ShellContent() {
                 ShellState.CONNECTING -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 ShellState.CLOSED, ShellState.FAILED -> Surface(
                     shape = CtrlShapes.Card,
-                    color = Color.Transparent,
-                    border = null,
+                    color = CtrlColors.Surface,
+                    border = CtrlColors.CardStroke,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 ) {
                     Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {

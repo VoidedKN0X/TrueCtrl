@@ -6,14 +6,6 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.22.1 (2026-12-02)
 
-Built and checked by CI only: not yet run on a phone when it was published.
-
-### Fixed
-
-- **The CPU history bars under the Overview ring are visible again.** They were still drawn in the dark colour meant for the old coloured card, so on the black background they disappeared; they're now white (black in light mode).
-
-## v0.22.0 (2026-12-02)
-
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.
 
 ### New

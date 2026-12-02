@@ -1,6 +1,5 @@
 package com.vknxworks.truectrl.ui.components
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.ButtonDefaults
 import com.vknxworks.truectrl.ui.theme.CtrlColors
 import com.vknxworks.truectrl.ui.theme.CtrlShapes
@@ -42,8 +41,8 @@ fun StaleBanner(updatedAt: Long, error: Throwable, host: String, onRetry: () -> 
     }
     Surface(
         shape = CtrlShapes.Card,
-        color = Color.Transparent,
-        border = null,
+        color = CtrlColors.Surface,
+        border = CtrlColors.CardStroke,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 2.dp)) {

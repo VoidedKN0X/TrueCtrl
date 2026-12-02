@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.system
 
+import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.theme.CtrlColors
 import com.vknxworks.truectrl.ui.components.CtrlSheet
 import android.content.Intent
@@ -499,7 +500,7 @@ fun AppLogsScreen(app: String, container: String, service: String) {
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             )
         }
-        Box(Modifier.fillMaxSize().background(CtrlColors.Background)) {
+        Box(Modifier.fillMaxSize().pulseBackground()) {
             if (buffer.size == 0) {
                 Text(
                     stringResource(R.string.logs_waiting),

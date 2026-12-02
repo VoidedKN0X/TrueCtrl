@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.components
 
+import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -112,7 +113,7 @@ fun ScreenTopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(CtrlColors.Background)
+            .pulseBackground()
             .statusBarsPadding()
             .padding(start = Gutter, end = 12.dp, top = 12.dp, bottom = 10.dp)
             .heightIn(min = 44.dp),

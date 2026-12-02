@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.system
 
+import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.components.topDivider
 import com.vknxworks.truectrl.ui.theme.AlwaysDark
 import com.vknxworks.truectrl.ui.theme.CtrlColors
@@ -398,7 +399,7 @@ private fun ShellContent() {
     }
 
     val white = androidx.compose.ui.graphics.Color.White
-    Column(Modifier.fillMaxSize().background(CtrlColors.Background).imePadding()) {
+    Column(Modifier.fillMaxSize().pulseBackground().imePadding()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = white) }
             Text(

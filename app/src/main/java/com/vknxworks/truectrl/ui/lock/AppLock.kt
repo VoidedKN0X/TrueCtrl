@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.lock
 
+import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.components.ShieldScreen
 import android.app.Activity
 import android.app.KeyguardManager
@@ -435,7 +436,7 @@ private fun LegacyLockedScreen() {
         unlock()
     }
     BackHandler { activity?.moveTaskToBack(true) }
-    Surface(Modifier.fillMaxSize().blockTouches(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Box(Modifier.fillMaxSize().systemBarsPadding().padding(32.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.widthIn(max = 360.dp),
@@ -732,7 +733,7 @@ private fun PinPadScreen(
     // No floating windows over the PIN pad, and hidden from apps that misuse accessibility.
     ShieldScreen()
     val haptics = LocalHapticFeedback.current
-    Surface(Modifier.fillMaxSize().blockTouches(), color = CtrlColors.Background) {
+    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         // Fills the screen (keypad at the bottom) and scrolls when it doesn't fit, e.g. in landscape.
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
         val screenHeight = maxHeight

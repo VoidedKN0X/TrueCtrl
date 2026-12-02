@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.components
 
+import com.vknxworks.truectrl.ui.theme.PulseColors
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -83,7 +84,7 @@ fun CtrlBottomBar(
                     .height(48.dp)
                     .widthIn(min = 48.dp)
                     .clip(ItemShape)
-                    .background(if (selected) CtrlColors.Accent else Color.Transparent)
+                    .background(if (selected) PulseColors.Strong else Color.Transparent)
                     .selectable(
                         selected = selected,
                         onClick = {
@@ -101,12 +102,12 @@ fun CtrlBottomBar(
             ) {
                 if (selected) {
                     Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = CtrlColors.OnAccent)
+                        Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
                         Spacer(Modifier.width(8.dp))
                         Text(
                             item.label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = CtrlColors.OnAccent,
+                            color = PulseColors.OnStrong,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

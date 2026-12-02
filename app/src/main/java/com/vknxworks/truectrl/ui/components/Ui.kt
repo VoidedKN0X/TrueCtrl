@@ -98,7 +98,7 @@ fun CtrlIconButton(
 }
 
 /**
- * Top bar for pushed screens: the square back button and the title in Space Grotesk.
+ * Top bar for pushed screens: the square back button and the title in Instrument Sans.
  * No colour fill; it sits on the page background. Actions keep their own icon buttons.
  */
 @Composable
@@ -200,10 +200,10 @@ fun ProfileButton() {
                 Modifier
                     .align(Alignment.BottomEnd)
                     .size(10.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(CtrlColors.Background)
                     .padding(2.dp)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(CtrlColors.Accent),
             )
         }

@@ -1,5 +1,7 @@
 package com.vknxworks.truectrl.ui.components
 
+import com.vknxworks.truectrl.ui.theme.PulseColors
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
@@ -84,7 +86,7 @@ fun CtrlWordmark(name: String, suffix: String, modifier: Modifier = Modifier) {
 /** A section label: JetBrains Mono 11sp, upper case, wide tracking, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** A section heading row: title on the left, an optional mono readout on the right. */
@@ -279,7 +281,7 @@ fun CtrlSwitch(
             Modifier
                 .offset(x = x)
                 .size(24.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(percent = 50))
                 .background(if (enabled) knob else knob.copy(alpha = 0.5f)),
         )
     }
@@ -300,10 +302,10 @@ fun CtrlButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = 56.dp),
-        shape = CtrlShapes.Button,
+        shape = RoundedCornerShape(percent = 50),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CtrlColors.Accent,
-            contentColor = CtrlColors.OnAccent,
+            containerColor = PulseColors.Strong,
+            contentColor = PulseColors.OnStrong,
             disabledContainerColor = CtrlColors.Raised,
             disabledContentColor = CtrlColors.Inactive,
         ),

@@ -436,7 +436,7 @@ private fun LegacyLockedScreen() {
         unlock()
     }
     BackHandler { activity?.moveTaskToBack(true) }
-    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         Box(Modifier.fillMaxSize().systemBarsPadding().padding(32.dp), contentAlignment = Alignment.Center) {
             Column(
                 Modifier.widthIn(max = 360.dp),
@@ -733,7 +733,7 @@ private fun PinPadScreen(
     // No floating windows over the PIN pad, and hidden from apps that misuse accessibility.
     ShieldScreen()
     val haptics = LocalHapticFeedback.current
-    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         // Fills the screen (keypad at the bottom) and scrolls when it doesn't fit, e.g. in landscape.
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
         val screenHeight = maxHeight

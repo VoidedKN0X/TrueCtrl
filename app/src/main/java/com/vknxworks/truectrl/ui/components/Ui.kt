@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.components
 
+import com.vknxworks.truectrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -98,7 +99,7 @@ fun CtrlIconButton(
 }
 
 /**
- * Top bar for pushed screens: the square back button and the title in Instrument Sans.
+ * Top bar for pushed screens: the square back button and the title in the system font.
  * No colour fill; it sits on the page background. Actions keep their own icon buttons.
  */
 @Composable
@@ -161,8 +162,8 @@ fun TabTitle(
 ) {
     Column(modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 10.dp)) {
         CtrlTopBar(showProfile = showProfile, trailing = trailing)
-        Spacer(Modifier.height(18.dp))
-        Text(title, style = MaterialTheme.typography.headlineLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(2.dp))
+        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -353,7 +354,9 @@ fun GroupRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(18.dp), tint = if (iconTint == CtrlColors.Muted) CtrlColors.Text else iconTint)
+            }
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {

@@ -220,13 +220,8 @@ private fun scheme(c: CtrlPalette): ColorScheme {
 private val DarkScheme get() = scheme(CtrlColors.Dark)
 private val LightScheme get() = scheme(CtrlColors.Light)
 
-// Instrument Sans for all UI text.
-val InstrumentSans = FontFamily(
-    instrumentSansFont(400),
-    instrumentSansFont(500),
-    instrumentSansFont(600),
-    instrumentSansFont(700),
-)
+// the system font for all UI text.
+val SystemSans: FontFamily = FontFamily.Default
 
 // JetBrains Mono for numbers, data readouts, section labels and the wordmark.
 val JetBrainsMono = FontFamily(
@@ -236,7 +231,7 @@ val JetBrainsMono = FontFamily(
 )
 
 private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
-    fontFamily = InstrumentSans,
+    fontFamily = SystemSans,
     fontSize = size.sp,
     lineHeight = line.sp,
     fontWeight = weight,
@@ -264,19 +259,19 @@ private val AppTypography = Typography(
 /** Text styles outside the Material scale. */
 object CtrlType {
     /** Section headers: JetBrains Mono 11sp, upper case (call `.uppercase()`), wide tracking, muted. */
-    val Label = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val Label = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** Mono readouts in rows and meta lines. */
-    val Mono = TextStyle(fontFamily = InstrumentSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
+    val Mono = TextStyle(fontFamily = SystemSans, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     /** Trailing status words in lists (RUN, ONLINE). */
-    val Status = TextStyle(fontFamily = InstrumentSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
+    val Status = TextStyle(fontFamily = SystemSans, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.em)
     /** The NAME/CTRL wordmark. */
-    val Wordmark = TextStyle(fontFamily = InstrumentSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
+    val Wordmark = TextStyle(fontFamily = SystemSans, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.em)
     /** Big numeric readouts on hero cards. */
-    val BigNumber = TextStyle(fontFamily = InstrumentSans, fontSize = 64.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
+    val BigNumber = TextStyle(fontFamily = SystemSans, fontSize = 64.sp, lineHeight = 60.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.05).em)
     /** Values on metric cards. */
-    val Metric = TextStyle(fontFamily = InstrumentSans, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
+    val Metric = TextStyle(fontFamily = SystemSans, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em)
     /** Lock screen keys. */
-    val Key = TextStyle(fontFamily = InstrumentSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
+    val Key = TextStyle(fontFamily = SystemSans, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium)
 }
 
 private val AppShapes = Shapes(
@@ -324,13 +319,3 @@ object Health {
     val idle: Color @Composable @ReadOnlyComposable get() = LocalCtrlColors.current.Inactive
 }
 
-/**
- * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
- * app uses, instead of a separate file for each.
- */
-@OptIn(ExperimentalTextApi::class)
-private fun instrumentSansFont(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)

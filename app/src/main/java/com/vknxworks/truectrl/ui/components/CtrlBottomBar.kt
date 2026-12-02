@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.components
 
+import androidx.compose.ui.draw.shadow
 import com.vknxworks.truectrl.ui.theme.PulseColors
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -64,56 +65,58 @@ fun CtrlBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .clip(BarShape)
-            .background(CtrlColors.Bar.copy(alpha = 0.92f))
-            .border(1.dp, CtrlColors.ControlBorder, BarShape)
-            .padding(horizontal = 8.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items.forEachIndexed { i, item ->
-            val selected = i == selectedIndex
-            Box(
-                // The selected tab takes what's left and shortens its name if it has to.
-                (if (selected) Modifier.weight(1f, fill = false) else Modifier)
-                    .height(48.dp)
-                    .widthIn(min = 48.dp)
-                    .clip(ItemShape)
-                    .background(if (selected) PulseColors.Strong else Color.Transparent)
-                    .selectable(
-                        selected = selected,
-                        onClick = {
-                            if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSelect(i)
-                        },
-                        role = Role.Tab,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(bounded = true),
-                    )
-                    // The selected tab shows its name; the others are named for TalkBack.
-                    .then(if (selected) Modifier else Modifier.semantics { contentDescription = item.label })
-                    .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) {
-                    Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            item.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = PulseColors.OnStrong,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+    // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
+    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier
+                .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(60.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .background(PulseColors.Bar)
+                .padding(horizontal = 6.dp)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            items.forEachIndexed { i, item ->
+                val selected = i == selectedIndex
+                Box(
+                    // The selected tab takes what's left and shortens its name if it has to.
+                    (if (selected) Modifier.weight(1f, fill = false) else Modifier)
+                        .height(48.dp)
+                        .widthIn(min = 48.dp)
+                        .clip(ItemShape)
+                        .background(if (selected) PulseColors.Strong else Color.Transparent)
+                        .selectable(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(i)
+                            },
+                            role = Role.Tab,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = ripple(bounded = true),
                         )
+                        // The selected tab shows its name; the others are named for TalkBack.
+                        .then(if (selected) Modifier else Modifier.semantics { contentDescription = item.label })
+                        .animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (selected) {
+                        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                item.label,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = PulseColors.OnStrong,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    } else {
+                        Icon(item.icon, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
                     }
-                } else {
-                    Icon(item.icon, null, Modifier.size(22.dp), tint = CtrlColors.Muted)
                 }
             }
         }

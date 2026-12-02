@@ -323,7 +323,7 @@ private fun SystemCard(
 @Composable
 private fun LoadBars(values: List<Double?>, modifier: Modifier) {
     val shown = values.takeLast(24)
-    val ink = CtrlColors.OnAccent
+    val ink = CtrlColors.Text
     Canvas(modifier) {
         val n = shown.size
         if (n == 0) return@Canvas

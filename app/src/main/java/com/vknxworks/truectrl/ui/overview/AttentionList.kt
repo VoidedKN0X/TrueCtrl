@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.overview
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -137,7 +138,7 @@ fun AttentionCard(items: List<AttentionItem>, serverName: String, onOpen: (Atten
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
         CtrlLabel(stringResource(R.string.attention_title), Modifier.padding(start = 4.dp, bottom = 8.dp))
-        Surface(shape = CtrlShapes.Card, color = CtrlColors.Surface, border = CtrlColors.CardStroke, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = CtrlShapes.Card, color = Color.Transparent, border = null, modifier = Modifier.fillMaxWidth()) {
             if (items.isEmpty()) {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.CheckCircle, null, Modifier.size(22.dp), tint = Health.ok)

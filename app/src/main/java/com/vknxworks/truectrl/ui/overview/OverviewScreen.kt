@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.overview
 
+import com.vknxworks.truectrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -217,27 +218,31 @@ private fun SystemCard(
     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val cpuNow = realtime.cpu.lastOrNull { it != null }
         CtrlHeroCard(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CtrlLabel(stringResource(R.string.overview_cpu_load), Modifier.weight(1f), color = CtrlColors.OnAccent)
+            // Pulse: the CPU load as one glowing ring, the number inside, the thread count under it.
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                CtrlHeroRing(((cpuNow ?: 0.0) / 100.0).toFloat()) {
+                    Text(
+                        buildAnnotatedString {
+                            append(cpuNow?.let { it.coerceIn(0.0, 100.0).roundToInt().toString() } ?: "—")
+                            withStyle(SpanStyle(fontSize = 28.sp, letterSpacing = 0.sp)) { append("%") }
+                        },
+                        style = CtrlType.BigNumber,
+                        color = CtrlColors.Text,
+                        maxLines = 1,
+                    )
+                    CtrlLabel(stringResource(R.string.overview_cpu_load))
+                }
                 if (info != null && info.cores > 0) {
-                    CtrlLabel(pluralStringResource(R.plurals.overview_threads, info.cores, info.cores), color = CtrlColors.OnAccent)
+                    CtrlLabel(pluralStringResource(R.plurals.overview_threads, info.cores, info.cores), Modifier.padding(top = 8.dp))
                 }
             }
-            Text(
-                buildAnnotatedString {
-                    append(cpuNow?.let { it.coerceIn(0.0, 100.0).roundToInt().toString() } ?: "—")
-                    withStyle(SpanStyle(fontSize = 28.sp, letterSpacing = 0.sp)) { append("%") }
-                },
-                style = CtrlType.BigNumber,
-                color = CtrlColors.OnAccent,
-            )
             if (realtime.cpu.size >= 2) {
                 LoadBars(realtime.cpu, Modifier.fillMaxWidth().height(34.dp))
             } else if (live) {
-                Text(stringResource(R.string.live_waiting), style = CtrlType.Mono, color = CtrlColors.OnAccent)
+                Text(stringResource(R.string.live_waiting), style = CtrlType.Mono, color = CtrlColors.Text)
             }
             if (info != null && info.model.isNotBlank()) {
-                Text(info.model, style = CtrlType.Mono, color = CtrlColors.OnAccent.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(info.model, style = CtrlType.Mono, color = CtrlColors.Text.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
 

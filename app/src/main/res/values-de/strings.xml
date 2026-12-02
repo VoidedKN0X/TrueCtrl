@@ -1374,4 +1374,7 @@
     <string name="settings_file_server_name">Server %1$s wird in %2$s umbenannt</string>
     <string name="settings_file_server_read_only">Server %1$s: Nur-Lesen-Modus wird eingeschaltet</string>
     <string name="settings_file_server_vm">Server %1$s: Proxmox-VM-Nummer wird %2$d</string>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>

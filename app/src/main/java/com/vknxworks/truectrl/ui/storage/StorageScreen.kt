@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.storage
 
+import androidx.compose.ui.graphics.Color
 import com.vknxworks.truectrl.ui.theme.CtrlShapes
 import com.vknxworks.truectrl.ui.theme.CtrlColors
 import com.vknxworks.truectrl.ui.components.ctrlSegmentColors
@@ -236,8 +237,8 @@ private fun PoolCard(pool: PoolDetail, warn: Int, onClick: () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     Surface(
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
-        border = CtrlColors.CardStroke,
+        color = Color.Transparent,
+        border = null,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp).clip(CtrlShapes.Card).clickable(onClick = onClick),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

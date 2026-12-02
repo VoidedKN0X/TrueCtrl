@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.settings
 
+import com.vknxworks.truectrl.ui.theme.PulseAccent
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Lock
@@ -71,6 +72,14 @@ fun SettingsScreen() {
             val notify by c.notifySettings.settings.collectAsStateWithLifecycle()
             val lockOn = c.vault.enabled
             val backgroundChecks = notify.needsBackgroundSignIn
+            Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+                GroupSwitch(
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+                    androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+                    checked = PulseAccent.enabled,
+                    onChange = { PulseAccent.set(it) },
+                )
+            }
             Group(
                 stringResource(R.string.group_security),
                 footer = stringResource(if (lockOn && backgroundChecks) R.string.app_lock_footer_background else R.string.app_lock_footer),

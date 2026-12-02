@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.storage
 
+import androidx.compose.ui.graphics.Color
 import com.vknxworks.truectrl.ui.theme.CtrlShapes
 import com.vknxworks.truectrl.ui.theme.CtrlColors
 import com.vknxworks.truectrl.ui.components.CtrlOutlinedButton
@@ -366,8 +367,8 @@ private fun StatusCard(pool: PoolDetail, warn: Int) {
     val accent = MaterialTheme.colorScheme.primary
     Surface(
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
-        border = CtrlColors.CardStroke,
+        color = Color.Transparent,
+        border = null,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

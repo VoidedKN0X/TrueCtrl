@@ -75,10 +75,10 @@ val LocalCtrlColors = staticCompositionLocalOf { CtrlColors.Dark }
  */
 object CtrlColors {
     /** The one accent colour. Change it here to recolour the whole app. */
-    val ACCENT = Color(0xFFF472B6)
+    val ACCENT get() = PulseAccent.fill(Color(0xFFF472B6))
     private val INK = Color(0xFF000000)
 
-    val Dark = CtrlPalette(
+    val Dark get() = CtrlPalette(
         isDark = true,
         Accent = ACCENT,
         OnAccent = INK,
@@ -105,11 +105,11 @@ object CtrlColors {
         Scrim = Color(0x99000000),
     )
 
-    val Light = CtrlPalette(
+    val Light get() = CtrlPalette(
         isDark = false,
         Accent = ACCENT,
         OnAccent = INK,
-        AccentText = Color(0xFFBE185D),
+        AccentText = PulseAccent.ink(Color(0xFFBE185D)),
         Background = Color(0xFFF3F4F7),
         Surface = Color(0xFFFFFFFF),
         Raised = Color(0xFFE9EBEF),
@@ -296,6 +296,8 @@ val Gutter = 20.dp
  */
 @Composable
 fun TrueCtrlTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val pulseContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(pulseContext.resources.configuration) { PulseAccent.load(pulseContext); 0 }
     val palette = if (dark) CtrlColors.Dark else CtrlColors.Light
     CompositionLocalProvider(LocalCtrlColors provides palette) {
         MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme, typography = AppTypography, shapes = AppShapes) {

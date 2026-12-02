@@ -221,11 +221,11 @@ fun Group(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
-        if (title != null) CtrlLabel(title, Modifier.padding(start = 4.dp, bottom = 8.dp))
+        if (title != null) CtrlLabel(title, Modifier.padding(start = 16.dp, bottom = 8.dp))
         Surface(
             shape = CtrlShapes.Card,
-            color = CtrlColors.Surface,
-            border = CtrlColors.CardStroke,
+            color = Color.Transparent,
+            border = null,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.fillMaxWidth(), content = content)
@@ -235,7 +235,7 @@ fun Group(
                 footer,
                 style = MaterialTheme.typography.bodySmall,
                 color = CtrlColors.Muted,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp),
             )
         }
     }

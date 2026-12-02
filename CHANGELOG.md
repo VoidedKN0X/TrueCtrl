@@ -4,6 +4,20 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.22.0 (2026-12-02)
+
+Built and checked by CI only: nothing in this release had been run on a phone when it was published.
+
+### New
+
+- **Colour from wallpaper.** A new switch in Settings, "Colour from wallpaper", lets TrueCtrl use your wallpaper's colour (Material You) as its accent instead of its own, for the glow, switches, highlights and anything else in the accent colour. It's off by default; black, white and the rest of the look stay the same.
+
+### Changed
+
+- **No more boxes.** Lists, settings groups, cards and stat tiles no longer sit in grey boxes: everything is straight on the background, separated by spacing and thin lines, like AdCtrl.
+- **The big card at the top is no longer a coloured box.** Its big number and text now sit straight on the background in white (black in light mode), with the accent kept for highlights.
+- **The Overview opens on a glowing ring.** The CPU load is now a big number inside a ring that fills to that load, with the thread count under it, like the ring in AdCtrl. The load bars and CPU model are still under it.
+
 ## v0.21.0 (2026-12-02)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

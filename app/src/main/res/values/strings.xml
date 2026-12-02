@@ -1474,4 +1474,7 @@
     <string name="settings_file_server_name">Server %1$s is renamed to %2$s</string>
     <string name="settings_file_server_read_only">Server %1$s: read-only mode is turned on</string>
     <string name="settings_file_server_vm">Server %1$s: Proxmox VM number becomes %2$d</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

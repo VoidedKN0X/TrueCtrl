@@ -109,13 +109,13 @@ fun StatusSquare(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
 fun CtrlCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    contentPadding: PaddingValues = PaddingValues(16.dp),
+    contentPadding: PaddingValues = PaddingValues(vertical = 16.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
         shape = CtrlShapes.Card,
-        color = CtrlColors.Surface,
-        border = CtrlColors.CardStroke,
+        color = Color.Transparent,
+        border = null,
         modifier = modifier
             .clip(CtrlShapes.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
@@ -133,13 +133,13 @@ fun CtrlHeroCard(
 ) {
     Surface(
         shape = CtrlShapes.Card,
-        color = CtrlColors.Accent,
-        contentColor = CtrlColors.OnAccent,
+        color = Color.Transparent,
+        contentColor = CtrlColors.Text,
         modifier = modifier
             .clip(CtrlShapes.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
 

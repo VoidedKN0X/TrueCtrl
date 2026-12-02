@@ -217,8 +217,8 @@ private fun scheme(c: CtrlPalette): ColorScheme {
     )
 }
 
-private val DarkScheme = scheme(CtrlColors.Dark)
-private val LightScheme = scheme(CtrlColors.Light)
+private val DarkScheme get() = scheme(CtrlColors.Dark)
+private val LightScheme get() = scheme(CtrlColors.Light)
 
 // Instrument Sans for all UI text.
 val InstrumentSans = FontFamily(

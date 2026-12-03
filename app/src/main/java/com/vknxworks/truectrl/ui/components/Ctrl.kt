@@ -1,4 +1,9 @@
 package com.vknxworks.truectrl.ui.components
+import com.vknxworks.truectrl.ui.theme.IslandShapes
+import com.vknxworks.truectrl.ui.theme.islandToggle
+import com.vknxworks.truectrl.ui.theme.islandTrack
+import com.vknxworks.truectrl.ui.theme.islandInset
+import com.vknxworks.truectrl.ui.theme.glass
 
 import com.vknxworks.truectrl.ui.theme.PulseColors
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -113,14 +118,14 @@ fun CtrlCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        shape = CtrlShapes.Card,
+        shape = IslandShapes.Island,
         color = Color.Transparent,
         border = null,
-        modifier = modifier
+        modifier = modifier.glass()
             .clip(CtrlShapes.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
-        Column(Modifier.padding(contentPadding), content = content)
+        Column(Modifier.padding(contentPadding).islandInset(contentPadding), content = content)
     }
 }
 
@@ -264,14 +269,14 @@ fun CtrlSwitch(
     enabled: Boolean = true,
 ) {
     val track by animateColorAsState(if (checked) CtrlColors.Accent else CtrlColors.SwitchOff, label = "switch-track")
-    val knob by animateColorAsState(if (checked) CtrlColors.OnAccent else CtrlColors.SwitchKnobOff, label = "switch-knob")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, label = "switch-x")
+    val knob by animateColorAsState(if (checked) Color.White else CtrlColors.SwitchKnobOff, label = "switch-knob")
+    val x by animateDpAsState(if (checked) 20.dp else 0.dp, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = androidx.compose.animation.core.Spring.StiffnessMedium), label = "switch-x")
     val base = modifier
         .size(width = 52.dp, height = 32.dp)
         .clip(RoundedCornerShape10)
-        .background(if (enabled) track else track.copy(alpha = 0.4f))
+        .islandTrack(checked, track, if (enabled) 1f else 0.4f)
     val interactive = if (onCheckedChange != null) {
-        base.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+        base.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = islandToggle(onCheckedChange))
     } else {
         base
     }

@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.components
+import com.vknxworks.truectrl.ui.theme.glass
 
 import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.theme.PulseColors
@@ -228,7 +229,7 @@ fun Group(
             shape = CtrlShapes.Card,
             color = Color.Transparent,
             border = null,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().glass(),
         ) {
             Column(Modifier.fillMaxWidth(), content = content)
         }

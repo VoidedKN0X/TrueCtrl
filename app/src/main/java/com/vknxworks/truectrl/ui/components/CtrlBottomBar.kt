@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.components
+import com.vknxworks.truectrl.ui.theme.islandBar
 
 import androidx.compose.ui.draw.shadow
 import com.vknxworks.truectrl.ui.theme.PulseColors
@@ -72,7 +73,7 @@ fun CtrlBottomBar(
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .height(60.dp)
                 .clip(RoundedCornerShape(percent = 50))
-                .background(PulseColors.Bar)
+                .islandBar()
                 .padding(horizontal = 6.dp)
                 .selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +87,7 @@ fun CtrlBottomBar(
                         .height(48.dp)
                         .widthIn(min = 48.dp)
                         .clip(ItemShape)
-                        .background(if (selected) PulseColors.Strong else Color.Transparent)
+                        .background(if (selected) PulseColors.TabFill else Color.Transparent)
                         .selectable(
                             selected = selected,
                             onClick = {
@@ -104,12 +105,12 @@ fun CtrlBottomBar(
                 ) {
                     if (selected) {
                         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.OnStrong)
+                            Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.TabInk)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 item.label,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = PulseColors.OnStrong,
+                                color = PulseColors.TabInk,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

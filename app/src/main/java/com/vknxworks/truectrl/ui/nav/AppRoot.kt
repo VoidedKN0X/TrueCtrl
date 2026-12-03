@@ -1,4 +1,6 @@
 package com.vknxworks.truectrl.ui.nav
+import com.vknxworks.truectrl.ui.theme.islandSource
+import com.vknxworks.truectrl.ui.theme.glass
 
 import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.theme.PulseStatusBar
@@ -230,7 +232,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = OverviewRoute) {
+    NavHost(navController, startDestination = OverviewRoute, modifier = Modifier.islandSource()) {
         composable<OverviewRoute> { OverviewScreen() }
         composable<StorageRoute> { StorageScreen() }
         composable<ProtectionRoute> { ProtectionScreen() }

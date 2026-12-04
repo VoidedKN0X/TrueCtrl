@@ -370,7 +370,9 @@ private fun PoolRow(pool: PoolInfo, warn: Int, onClick: () -> Unit) {
     CtrlListRow(
         title = pool.name,
         leading = pool.usedFraction?.let { stringResource(R.string.percent, percent(it)) } ?: "—",
-        subtitle = stringResource(R.string.pool_usage, formatBytes(pool.allocated), formatBytes(pool.size), formatBytes(pool.free)),
+        subtitle = stringResource(R.string.pool_usage, formatBytes(pool.allocated), formatBytes(pool.size), formatBytes(pool.free)) +
+            // Easter egg: a pool at exactly 42 % knows the answer.
+            if (pool.usedFraction?.let { percent(it) } == 42) "\n" + stringResource(R.string.egg_dont_panic) else "",
         status = status,
         statusColor = statusColor,
         onClick = onClick,

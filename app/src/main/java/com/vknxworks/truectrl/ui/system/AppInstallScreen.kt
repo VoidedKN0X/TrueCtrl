@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.system
+import com.vknxworks.truectrl.ui.components.NoAutofill
 
 import com.vknxworks.truectrl.ui.components.ShieldScreen
 import android.widget.Toast
@@ -387,6 +388,7 @@ private fun QuestionField(
         }
         FieldKind.TEXT, FieldKind.PATH, FieldKind.HOSTPATH -> FieldPad {
             var reveal by remember { mutableStateOf(false) }
+            NoAutofill(enabled = q.secret) // An app's secret setting isn't a login to save in a password manager.
             CtrlTextField(
                 value = AppForm.rawText(value),
                 onValueChange = { t -> onChange(if (t.isEmpty() && q.nullable) JsonNull else JsonPrimitive(t)) },

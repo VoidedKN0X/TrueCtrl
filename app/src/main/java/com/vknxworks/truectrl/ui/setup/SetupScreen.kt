@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.setup
+import com.vknxworks.truectrl.ui.components.NoAutofill
 
 import com.vknxworks.truectrl.ui.components.ShieldScreen
 import com.vknxworks.truectrl.ui.components.ctrlSegmentColors
@@ -369,6 +370,7 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                             )
                         }
                     }
+                    NoAutofill(enabled = method == AuthMethod.API_KEY) // An API key isn't a login to save in a password manager.
                     val secretTransform = if (showSecret) VisualTransformation.None else PasswordVisualTransformation()
 
                     CtrlTextField(

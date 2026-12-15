@@ -4,6 +4,17 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.27.2 (2026-12-15)
+
+Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in code and unit tests.
+
+### Fixed
+- **Large text and larger display size:** every tab of the bottom bar stays whole and tappable. The selected tab's name shows only when it fits; the tab keeps its name for TalkBack either way.
+- **Landscape:** screens keep clear of the navigation buttons and the camera cutout at the side of the screen; the background still runs edge to edge.
+- **Empty and error messages** stay clear of the bottom bar and scroll when large text doesn't fit them on screen, so their button is always reachable.
+- **Settings switches** show their whole explanation instead of cutting it after three lines.
+- **Password managers** no longer offer to save secrets that aren't your login (API keys, dataset passphrases, apps' secret settings, the ntfy token and what you type into the shell).
+
 ## v0.27.1 (2026-12-15)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.system
+import com.vknxworks.truectrl.ui.components.NoAutofill
 
 import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.components.topDivider
@@ -428,6 +429,7 @@ private fun ShellContent() {
                     bounds = listOf(pos.x.toInt(), pos.y.toInt(), coords.size.width, coords.size.height)
                 },
             )
+            NoAutofill() // What's typed into the shell (passwords included) is never offered to a password manager.
             BasicTextField(
                 value = input,
                 onValueChange = ::onInput,

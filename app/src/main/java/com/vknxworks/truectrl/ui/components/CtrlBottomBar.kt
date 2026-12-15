@@ -1,4 +1,7 @@
 package com.vknxworks.truectrl.ui.components
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.vknxworks.truectrl.ui.theme.islandBar
 
 import androidx.compose.ui.draw.shadow
@@ -67,7 +70,9 @@ fun CtrlBottomBar(
 ) {
     val haptics = LocalHapticFeedback.current
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
-    Box(modifier.fillMaxWidth().padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
+    // The 20 dp gutters come from where the bar is placed (AppRoot), not again here: at large text they're room for
+    // the selected tab's label.
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -106,14 +111,20 @@ fun CtrlBottomBar(
                     if (selected) {
                         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.TabInk)
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                item.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = PulseColors.TabInk,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                            // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for TalkBack.
+                            var labelFits by remember(item.label) { mutableStateOf(true) }
+                            if (labelFits) {
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    item.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = PulseColors.TabInk,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Clip,
+                                    onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                                )
+                            }
                         }
                     } else {
                         Icon(item.icon, null, Modifier.size(22.dp), tint = CtrlColors.Muted)

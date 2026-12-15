@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.settings
+import com.vknxworks.truectrl.ui.components.NoAutofill
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
@@ -150,6 +151,7 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
+                NoAutofill() // A notification token isn't a login to save in a password manager.
                 CtrlTextField(
                     value = token,
                     onValueChange = { token = it.trim().take(200) },

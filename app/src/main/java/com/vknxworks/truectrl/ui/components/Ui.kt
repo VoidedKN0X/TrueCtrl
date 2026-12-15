@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.components
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.truectrl.ui.theme.glass
 
 import com.vknxworks.truectrl.ui.theme.pulseBackground
@@ -401,7 +402,8 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                // A switch's explanation is read before turning it on or off: never cut short (large text, long translations).
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -515,8 +517,17 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
+    // Scrolls when large text or a short window doesn't fit it all; inside a parent that already scrolls (unbounded
+    // height) it has no scrolling of its own: nested scrolling crashes.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    val minHeight = maxHeight
+    val scroll = if (constraints.hasBoundedHeight) {
+        Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = minHeight)
+    } else {
+        Modifier
+    }
     Column(
-        modifier.fillMaxSize().padding(horizontal = 32.dp),
+        Modifier.fillMaxWidth().then(scroll).padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -537,5 +548,6 @@ fun EmptyState(
             Spacer(Modifier.height(20.dp))
             action()
         }
+    }
     }
 }

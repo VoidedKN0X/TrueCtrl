@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.storage
+import com.vknxworks.truectrl.ui.components.NoAutofill
 
 import com.vknxworks.truectrl.ui.components.ShieldScreen
 import com.vknxworks.truectrl.ui.components.CtrlDialog
@@ -461,6 +462,7 @@ private fun UnlockDialog(d: DatasetInfo, onDismiss: () -> Unit, onUnlock: (CharA
             ShieldScreen(sensitive = false)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.dataset_unlock_body))
+                NoAutofill() // An encryption passphrase isn't a login to save in a password manager.
                 CtrlTextField(
                     value = pass,
                     onValueChange = { pass = it },

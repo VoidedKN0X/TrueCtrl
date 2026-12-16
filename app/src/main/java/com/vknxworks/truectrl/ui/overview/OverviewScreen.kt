@@ -228,7 +228,7 @@ private fun SystemCard(
                         },
                         style = CtrlType.BigNumber,
                         color = CtrlColors.Text,
-                        maxLines = 1,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.BigNumber.fontSize * 0.6f, maxFontSize = CtrlType.BigNumber.fontSize, stepSize = 1.sp),
                     )
                     CtrlLabel(stringResource(R.string.overview_cpu_load))
                 }

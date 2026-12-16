@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.components
+import androidx.compose.ui.unit.sp
 import com.vknxworks.truectrl.ui.theme.IslandShapes
 import com.vknxworks.truectrl.ui.theme.islandToggle
 import com.vknxworks.truectrl.ui.theme.islandTrack
@@ -210,7 +211,7 @@ fun CtrlListRow(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (leading != null) {
-                Text(leading, style = CtrlType.Mono, color = CtrlColors.Muted, modifier = Modifier.width(44.dp), maxLines = 1)
+                Text(leading, style = CtrlType.Mono, color = CtrlColors.Muted, modifier = Modifier.width(44.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Mono.fontSize * 0.6f, maxFontSize = CtrlType.Mono.fontSize, stepSize = 1.sp))
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -220,7 +221,7 @@ fun CtrlListRow(
             }
             if (status != null) {
                 Spacer(Modifier.width(12.dp))
-                Text(status.uppercase(), style = CtrlType.Status, color = statusColor, maxLines = 1)
+                Text(status.uppercase(), style = CtrlType.Status, color = statusColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(10.dp))
                 StatusSquare(statusColor)
             }

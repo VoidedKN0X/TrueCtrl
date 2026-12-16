@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.truectrl.ui.theme.CtrlColors
 import com.vknxworks.truectrl.ui.theme.CtrlType
@@ -44,7 +45,7 @@ fun Sparkline(
     val max = (top ?: series.flatMap { it.values }.filterNotNull().maxOrNull() ?: 0.0).let { if (it <= 0) 1.0 else it }
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.weight(1f), maxLines = 1)
+            Text(title.uppercase(), style = CtrlType.Label, color = CtrlColors.Muted, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             series.forEachIndexed { i, s ->
                 if (series.size > 1) {
                     Spacer(Modifier.width(10.dp))

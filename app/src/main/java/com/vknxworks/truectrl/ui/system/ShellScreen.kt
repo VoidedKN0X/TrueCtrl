@@ -533,5 +533,5 @@ private fun KeyButton(label: String, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.heightIn(min = 40.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-    ) { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+    ) { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }

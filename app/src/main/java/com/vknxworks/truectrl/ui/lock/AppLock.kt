@@ -1,5 +1,7 @@
 package com.vknxworks.truectrl.ui.lock
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.vknxworks.truectrl.ui.theme.pulseBackground
 import com.vknxworks.truectrl.ui.components.ShieldScreen
 import android.app.Activity
@@ -803,7 +805,7 @@ private fun PinPadScreen(
                                 confirmLabel,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = if (enabled && showConfirm) CtrlColors.AccentText else CtrlColors.Inactive,
-                                maxLines = 1,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleMedium.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, stepSize = 1.sp),
                             )
                         }
                     }

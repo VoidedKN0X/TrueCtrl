@@ -167,6 +167,18 @@ Turn them on in **Settings › Notifications › Disk health**. TrueCtrl then ch
 Each problem is notified once, including problems that are already there when you turn it on, and its notification goes away when it's fixed. While it's on, the general background check leaves pool status and SMART alerts to it, so you don't get them twice. It needs the same read access as the Overview (READONLY_ADMIN).
 
 **Also post to ntfy** (off by default) posts each check's new warnings to a topic on your own ntfy server too, for your other devices: enter the server (like https://ntfy.example.com), the topic and, if the topic needs it, an access token, then tap **Save and send a test**. TrueCtrl uses ntfy's JSON publishing and contacts nothing else.
+
+## Supported TrueNAS versions
+
+| Version | Status |
+| --- | --- |
+| 25.04 (Fangtooth) | Supported |
+| 25.10 (Goldeye) | Supported |
+| 26 and newer | Supported as they're released. The REST API is gone in 26, which doesn't affect TrueCtrl |
+| 24.10 and older | Not supported |
+
+Some method names changed between versions (snapshots, services, updates, SMART). TrueCtrl checks the version and the available methods when it connects, and hides anything your version doesn't offer. For example, TrueNAS 25.10 removed SMART test results and attributes from its API, so on 25.10 and newer TrueCtrl shows disk health from TrueNAS's SMART alerts and temperatures instead.
+
 ## App lock
 
 Turn it on under **Settings › Privacy and security › App lock** (tap your profile picture, then **Settings**). It's off until you turn it on.
@@ -187,17 +199,6 @@ Two more switches in the same section work with or without the app lock, and are
 
 The lock and PIN screens, the shell and every screen where you type an API key, password, one-time password or passphrase are always kept out of screenshots and recordings, whatever these switches say. With the app lock on, the recent-apps view always shows a blank card.
 
-## Supported TrueNAS versions
-
-| Version | Status |
-| --- | --- |
-| 25.04 (Fangtooth) | Supported |
-| 25.10 (Goldeye) | Supported |
-| 26 and newer | Supported as they're released. The REST API is gone in 26, which doesn't affect TrueCtrl |
-| 24.10 and older | Not supported |
-
-Some method names changed between versions (snapshots, services, updates, SMART). TrueCtrl checks the version and the available methods when it connects, and hides anything your version doesn't offer. For example, TrueNAS 25.10 removed SMART test results and attributes from its API, so on 25.10 and newer TrueCtrl shows disk health from TrueNAS's SMART alerts and temperatures instead.
-
 ## Privacy
 
 **Telemetry-free.** TrueCtrl has no analytics, crash reporting, usage stats or tracking of any kind. It only talks to the servers you add (and, only when you ask for them, the images of a catalog app).
@@ -212,6 +213,10 @@ Some method names changed between versions (snapshots, services, updates, SMART)
 - **Google-free:** no Google Play services, Firebase or other Google code, and nothing is sent to Google. The web view's Safe Browsing lookups and usage metrics are switched off.
 - **No backups:** Android doesn't back up TrueCtrl's data or move it to a new phone.
 - **Encrypted on the phone:** besides your sign-ins, the offline copies of what TrueNAS last reported (Overview, storage, datasets, protection, sharing) and the background checks' notes are stored encrypted (AES-256-GCM, with a key protected by the phone's secure hardware). This protects those files when they're copied off the phone, not against something that controls the running app. The list of servers (names and addresses), the push address and other settings are ordinary settings files in the app's private storage.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/TrueCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How TrueCtrl is made
 

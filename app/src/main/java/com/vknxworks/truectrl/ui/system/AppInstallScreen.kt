@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
@@ -51,6 +52,7 @@ import com.vknxworks.truectrl.container
 import com.vknxworks.truectrl.data.system.AppForm
 import com.vknxworks.truectrl.data.system.AppGroup
 import com.vknxworks.truectrl.data.system.AppQuestion
+import com.vknxworks.truectrl.data.system.AppSettings
 import com.vknxworks.truectrl.data.system.CatalogDetail
 import com.vknxworks.truectrl.data.system.FieldKind
 import com.vknxworks.truectrl.ui.components.ChoiceSheet
@@ -66,6 +68,7 @@ import com.vknxworks.truectrl.ui.components.PillButton
 import com.vknxworks.truectrl.ui.components.ScreenTopBar
 import com.vknxworks.truectrl.ui.components.SecureWindow
 import com.vknxworks.truectrl.ui.components.errorMessage
+import com.vknxworks.truectrl.ui.nav.AppEditRoute
 import com.vknxworks.truectrl.ui.nav.AppInstallRoute
 import com.vknxworks.truectrl.ui.nav.JobsRoute
 import com.vknxworks.truectrl.ui.nav.LocalNavigator
@@ -91,7 +94,14 @@ private const val MAX_DEPTH = 6
  * questions, starting from TrueNAS's defaults. Installing starts an app.create job and opens Jobs.
  */
 @Composable
-fun AppInstallScreen(name: String, train: String) {
+fun AppInstallScreen(name: String, train: String) = AppFormScreen(name, train, edit = false)
+
+/** The settings of an installed catalog app: the same form, filled in with what the app runs with now. */
+@Composable
+fun AppEditScreen(name: String) = AppFormScreen(name, "", edit = true)
+
+@Composable
+private fun AppFormScreen(name: String, train: String, edit: Boolean) {
     val context = LocalContext.current
     val c = context.container
     val nav = LocalNavigator.current
@@ -103,6 +113,9 @@ fun AppInstallScreen(name: String, train: String) {
     val snackbar = remember { SnackbarHostState() }
 
     var detail by remember { mutableStateOf<CatalogDetail?>(null) }
+    var settings by remember { mutableStateOf<AppSettings?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var ownPorts by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var error by remember { mutableStateOf<Throwable?>(null) }
     var versionIndex by remember { mutableStateOf(0) }
     // Never saved to instance state: values can hold passwords.
@@ -116,7 +129,24 @@ fun AppInstallScreen(name: String, train: String) {
     val rawErrors = remember { mutableStateMapOf<String, Boolean>() }
 
     LaunchedEffect(server?.id, access.generation) {
-        if (!access.connected || detail != null) return@LaunchedEffect
+        if (!access.connected || detail != null || settings != null) return@LaunchedEffect
+        if (edit) {
+            try {
+                val s = c.system.appSettings(name)
+                settings = s
+                values = s?.let { AppForm.initialValues(it.schema, it.config) }
+                ownPorts = s?.let { AppForm.ports(AppQuestion.parseList(it.schema["questions"]), values) }.orEmpty().toSet()
+                error = null
+                loaded = true
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e
+            }
+            usedPorts = c.catalog.usedPorts()
+            if (datasetsState.datasets.isEmpty()) c.datasets.refresh()
+            return@LaunchedEffect
+        }
         try {
             val d = c.catalog.details(name, train)
             detail = d
@@ -138,20 +168,39 @@ fun AppInstallScreen(name: String, train: String) {
 
     val d = detail
     val version = d?.versions?.getOrNull(versionIndex)
-    val groups = remember(version) { AppForm.groups(version?.schema) }
-    val questions = remember(version) { AppQuestion.parseList(version?.schema?.get("questions")) }
-    val secret = remember(version) { AppForm.anyPrivate(questions) }
+    val schema = if (edit) settings?.schema else version?.schema
+    val groups = remember(schema) { AppForm.groups(schema) }
+    val questions = remember(schema) { AppQuestion.parseList(schema?.get("questions")) }
+    val secret = remember(schema) { AppForm.anyPrivate(questions) }
     if (secret) {
         SecureWindow()
         // Not marked sensitive for accessibility: password managers fill these fields through it.
         ShieldScreen(sensitive = false)
     }
 
-    val nameOk = AppForm.appNameValid(appName) && appName !in taken
+    val nameOk = edit || (AppForm.appNameValid(appName) && appName !in taken)
     val v = values
     val problem = if (v != null) AppForm.firstProblem(questions, v) else null
-    val clashes = if (v != null) AppForm.ports(questions, v).filter { it in usedPorts }.distinct() else emptyList()
+    val clashes = if (v != null) AppForm.ports(questions, v).filter { it in usedPorts && it !in ownPorts }.distinct() else emptyList()
     val canInstall = nameOk && v != null && problem == null && rawErrors.values.none { it } && !busy && access.connected
+
+    fun save() {
+        val vals = values ?: return
+        busy = true
+        scope.launch {
+            try {
+                c.system.updateApp(name, AppForm.answers(questions, vals))
+                Toast.makeText(context, context.getString(R.string.app_edit_started, name), Toast.LENGTH_LONG).show()
+                nav.nav.navigate(JobsRoute) { popUpTo<AppEditRoute> { inclusive = true } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                snackbar.showSnackbar(errorMessage(context, e, server?.host.orEmpty()))
+            } finally {
+                busy = false
+            }
+        }
+    }
 
     fun install() {
         val ver = version ?: return
@@ -172,14 +221,15 @@ fun AppInstallScreen(name: String, train: String) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(stringResource(R.string.install_title, d?.app?.title ?: name))
+        ScreenTopBar(if (edit) stringResource(R.string.app_edit_title, name) else stringResource(R.string.install_title, d?.app?.title ?: name))
         if (!access.connected && access.error != null) ConnectionBanner()
-        if (d == null || v == null || version == null) {
+        if (v == null || schema == null && (edit || d == null || version == null)) {
             EmptyState(
                 Icons.Outlined.Apps,
                 stringResource(
                     when {
-                        error != null -> R.string.catalog_app_failed
+                        error != null -> if (edit) R.string.app_edit_failed else R.string.catalog_app_failed
+                        edit && loaded -> R.string.app_edit_none
                         d != null && d.versions.isEmpty() -> R.string.install_no_versions
                         else -> R.string.overview_loading
                     },
@@ -189,7 +239,7 @@ fun AppInstallScreen(name: String, train: String) {
             )
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
-                Group(stringResource(R.string.install_group_app)) {
+                if (!edit && d != null && version != null) Group(stringResource(R.string.install_group_app)) {
                     FieldPad {
                         CtrlTextField(
                             value = appName,
@@ -242,14 +292,14 @@ fun AppInstallScreen(name: String, train: String) {
                     )
                 }
                 PillButton(
-                    text = stringResource(if (busy) R.string.install_starting else R.string.catalog_install),
-                    icon = Icons.Outlined.Download,
-                    onClick = ::install,
+                    text = stringResource(if (edit) R.string.app_edit_save else if (busy) R.string.install_starting else R.string.catalog_install),
+                    icon = if (edit) Icons.Outlined.Check else Icons.Outlined.Download,
+                    onClick = { if (edit) save() else install() },
                     enabled = canInstall,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 12.dp),
                 )
                 Text(
-                    stringResource(R.string.install_footer),
+                    stringResource(if (edit) R.string.app_edit_footer else R.string.install_footer),
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
                     modifier = Modifier.padding(horizontal = Gutter),

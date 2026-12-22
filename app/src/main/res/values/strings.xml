@@ -1484,4 +1484,22 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <!-- Easter eggs -->
     <string name="egg_dont_panic">42 %. Don\'t panic. 🌌</string>
+    <string name="shortcut_alerts">Alerts</string>
+    <string name="shortcut_storage">Storage</string>
+    <string name="shortcut_apps">Apps</string>
+    <string name="app_edit">Change settings</string>
+    <string name="app_edit_sub">Ports, storage and everything else asked when installing</string>
+    <string name="app_edit_title">Settings of %1$s</string>
+    <string name="app_edit_failed">Couldn\'t load the app\'s settings</string>
+    <string name="app_edit_none">This app has no settings form</string>
+    <string name="app_edit_save">Save</string>
+    <string name="app_edit_started">Saving the settings of %1$s. Follow it in Jobs.</string>
+    <string name="app_edit_footer">TrueNAS checks everything again before saving. A running app is restarted with the new settings; a stopped app stays stopped.</string>
+    <string name="app_rollback">Go back to an older version</string>
+    <string name="app_rollback_sub">Newest one kept: %1$s</string>
+    <string name="app_rollback_title">Go back to an older version of %1$s?</string>
+    <string name="app_rollback_body">The app is stopped and started again with the version and settings it had then. Newer versions are removed from this list.</string>
+    <string name="app_rollback_data">Also put its data back</string>
+    <string name="app_rollback_data_sub">Storage TrueNAS made for the app (ix-volumes) returns to the snapshot of that version: everything saved since then is lost. Your own folders are never changed.</string>
+    <string name="app_rolled_back">%1$s is back on %2$s</string>
 </resources>

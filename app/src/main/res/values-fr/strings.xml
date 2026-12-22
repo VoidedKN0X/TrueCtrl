@@ -1384,4 +1384,22 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_dont_panic">42 %. Pas de panique. 🌌</string>
+    <string name="shortcut_alerts">Alertes</string>
+    <string name="shortcut_storage">Stockage</string>
+    <string name="shortcut_apps">Applis</string>
+    <string name="app_edit">Modifier les paramètres</string>
+    <string name="app_edit_sub">Ports, stockage et tout ce qui est demandé à l’installation</string>
+    <string name="app_edit_title">Paramètres de %1$s</string>
+    <string name="app_edit_failed">Impossible de charger les paramètres de l’appli</string>
+    <string name="app_edit_none">Cette appli n’a pas de formulaire de paramètres</string>
+    <string name="app_edit_save">Enregistrer</string>
+    <string name="app_edit_started">Enregistrement des paramètres de %1$s. Suivez-le dans Jobs.</string>
+    <string name="app_edit_footer">TrueNAS vérifie tout à nouveau avant d’enregistrer. Une appli en cours d’exécution redémarre avec les nouveaux paramètres ; une appli arrêtée reste arrêtée.</string>
+    <string name="app_rollback">Revenir à une version antérieure</string>
+    <string name="app_rollback_sub">La plus récente conservée : %1$s</string>
+    <string name="app_rollback_title">Revenir à une version antérieure de %1$s ?</string>
+    <string name="app_rollback_body">L’appli est arrêtée puis relancée avec la version et les paramètres d’alors. Les versions plus récentes disparaissent de cette liste.</string>
+    <string name="app_rollback_data">Restaurer aussi ses données</string>
+    <string name="app_rollback_data_sub">Le stockage créé par TrueNAS pour l’appli (ix-volumes) revient au snapshot de cette version : tout ce qui a été enregistré depuis est perdu. Vos propres dossiers ne changent jamais.</string>
+    <string name="app_rolled_back">%1$s est revenue à %2$s</string>
 </resources>

@@ -46,6 +46,16 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- The launcher shortcuts (res/xml/shortcuts.xml), so strict intent matching lets them through. -->
+            <intent-filter>
+                <action android:name="com.vknxworks.truectrl.ALERTS" />
+                <action android:name="com.vknxworks.truectrl.STORAGE" />
+                <action android:name="com.vknxworks.truectrl.APPS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Push addresses and TrueNAS alerts from the ntfy app. Exported (ntfy is another app): every

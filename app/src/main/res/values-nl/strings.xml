@@ -1355,4 +1355,22 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_dont_panic">42 %. Geen paniek. 🌌</string>
+    <string name="shortcut_alerts">Alerts</string>
+    <string name="shortcut_storage">Opslag</string>
+    <string name="shortcut_apps">Apps</string>
+    <string name="app_edit">Instellingen wijzigen</string>
+    <string name="app_edit_sub">Poorten, opslag en al de rest die bij het installeren gevraagd wordt</string>
+    <string name="app_edit_title">Instellingen van %1$s</string>
+    <string name="app_edit_failed">De instellingen van de app konden niet geladen worden</string>
+    <string name="app_edit_none">Deze app heeft geen instellingenformulier</string>
+    <string name="app_edit_save">Opslaan</string>
+    <string name="app_edit_started">De instellingen van %1$s worden opgeslagen. Volg het bij Jobs.</string>
+    <string name="app_edit_footer">TrueNAS controleert alles opnieuw voor het opslaan. Een draaiende app wordt herstart met de nieuwe instellingen; een gestopte app blijft gestopt.</string>
+    <string name="app_rollback">Terug naar een oudere versie</string>
+    <string name="app_rollback_sub">Nieuwste bewaarde: %1$s</string>
+    <string name="app_rollback_title">Terug naar een oudere versie van %1$s?</string>
+    <string name="app_rollback_body">De app wordt gestopt en opnieuw gestart met de versie en instellingen van toen. Nieuwere versies verdwijnen uit deze lijst.</string>
+    <string name="app_rollback_data">Ook zijn data terugzetten</string>
+    <string name="app_rollback_data_sub">Opslag die TrueNAS voor de app maakte (ix-volumes) keert terug naar de snapshot van die versie: alles wat sindsdien bewaard is, gaat verloren. Je eigen mappen veranderen nooit.</string>
+    <string name="app_rolled_back">%1$s staat terug op %2$s</string>
 </resources>

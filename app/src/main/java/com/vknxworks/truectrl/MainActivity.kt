@@ -2,6 +2,7 @@ package com.vknxworks.truectrl
 
 import com.vknxworks.truectrl.ui.components.OverlayShield
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.truectrl.ui.nav.AppRoot
+import com.vknxworks.truectrl.ui.nav.Shortcuts
 import com.vknxworks.truectrl.ui.theme.TrueCtrlTheme
 import android.view.WindowManager
 import androidx.compose.runtime.LaunchedEffect
@@ -28,9 +30,26 @@ import com.vknxworks.truectrl.ui.components.ScreenPrivacy
 import com.vknxworks.truectrl.ui.components.WindowPrivacy
 
 class MainActivity : ComponentActivity() {
+    private val handledIntents = HandledIntents()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        handledIntents.save(outState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handledIntents.taken(intent)
+        Shortcuts.handle(intent)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // An app shortcut; not again when the activity is recreated.
+        if (handledIntents.shouldTake(savedInstanceState, intent)) {
+            handledIntents.taken(intent)
+            Shortcuts.handle(intent)
+        }
         // Debug builds only (QA on a phone with a password manager): no autofill pop-ups over the test's fields.
         // Release builds keep the normal autofill behaviour.
         if (BuildConfig.DEBUG) window.decorView.importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS

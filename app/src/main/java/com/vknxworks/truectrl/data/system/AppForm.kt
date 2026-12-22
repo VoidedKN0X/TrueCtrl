@@ -206,6 +206,12 @@ object AppForm {
         return JsonObject(out)
     }
 
+    /** What's sent to app.update: only the answers to the form's own questions (TrueNAS keeps the rest of the configuration). */
+    fun answers(questions: List<AppQuestion>, values: JsonObject): JsonObject {
+        val asked = questions.mapTo(HashSet()) { it.variable }
+        return JsonObject(prune(questions, values).filterKeys { it in asked })
+    }
+
     private fun pruneValue(q: AppQuestion, v: JsonElement): JsonElement = when {
         q.kind == FieldKind.DICT && v is JsonObject -> prune(q.attrs, v)
         q.kind == FieldKind.LIST && v is JsonArray -> {

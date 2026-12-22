@@ -4,6 +4,20 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.29.0 (2026-12-22)
+
+Checked on a phone before this release was published: changing the settings of an app, the versions to go back to, and the shortcuts, against a stand-in for TrueNAS; the pages in four languages, light and dark, with large text and in landscape. Going back to an older version was looked at up to the question, not carried out. Not checked against a real TrueNAS.
+
+### Added
+- **Change an app's settings** (System › Apps › the app › Change settings): the same form as installing, filled in with what the app uses now. Only an app from the catalog has one; a custom app keeps its own configuration.
+- **Go back to an older version of an app**, from the versions TrueNAS still has, with the choice (off unless you turn it on) to roll its data back to the snapshot of that version too. It is asked first.
+- **App shortcuts:** hold the TrueCtrl icon for Alerts, Storage and Apps. With the app lock on, the lock comes first.
+
+### Changed
+- **The blur behind the tab bar costs far less.** The bar now draws its own copy of what is behind it, only when that changes, instead of through a library that worked on every frame. It looks the same.
+- **The glow around the ring on the Overview** is drawn without a blur, for the same look with less work for the phone.
+- Rows with a switch show their icon in the same tile as the other rows.
+
 ## v0.28.0 (2026-12-22)
 
 Checked on a phone (Android 16) against a stand-in TrueNAS: all five tabs in English, Dutch, French and German, light and dark, at large text and in landscape; installed over 0.27.3 with a server set up, which was still there afterwards.

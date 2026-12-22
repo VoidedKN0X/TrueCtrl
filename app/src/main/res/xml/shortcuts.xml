@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcuts (long-press the TrueCtrl icon). They only open a page: the app lock asks first. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_alerts"
+        android:shortcutId="alerts"
+        android:shortcutLongLabel="@string/shortcut_alerts"
+        android:shortcutShortLabel="@string/shortcut_alerts">
+        <intent
+            android:action="com.vknxworks.truectrl.ALERTS"
+            android:targetClass="com.vknxworks.truectrl.MainActivity"
+            android:targetPackage="com.vknxworks.truectrl" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_storage"
+        android:shortcutId="storage"
+        android:shortcutLongLabel="@string/shortcut_storage"
+        android:shortcutShortLabel="@string/shortcut_storage">
+        <intent
+            android:action="com.vknxworks.truectrl.STORAGE"
+            android:targetClass="com.vknxworks.truectrl.MainActivity"
+            android:targetPackage="com.vknxworks.truectrl" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_apps"
+        android:shortcutId="apps"
+        android:shortcutLongLabel="@string/shortcut_apps"
+        android:shortcutShortLabel="@string/shortcut_apps">
+        <intent
+            android:action="com.vknxworks.truectrl.APPS"
+            android:targetClass="com.vknxworks.truectrl.MainActivity"
+            android:targetPackage="com.vknxworks.truectrl" />
+    </shortcut>
+</shortcuts>

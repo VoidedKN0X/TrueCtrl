@@ -1384,4 +1384,22 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_dont_panic">42 %. Keine Panik. 🌌</string>
+    <string name="shortcut_alerts">Warnungen</string>
+    <string name="shortcut_storage">Speicher</string>
+    <string name="shortcut_apps">Apps</string>
+    <string name="app_edit">Einstellungen ändern</string>
+    <string name="app_edit_sub">Ports, Speicher und alles andere, was beim Installieren gefragt wird</string>
+    <string name="app_edit_title">Einstellungen von %1$s</string>
+    <string name="app_edit_failed">Die Einstellungen der App konnten nicht geladen werden</string>
+    <string name="app_edit_none">Diese App hat kein Einstellungsformular</string>
+    <string name="app_edit_save">Speichern</string>
+    <string name="app_edit_started">Die Einstellungen von %1$s werden gespeichert. Verfolge es unter Jobs.</string>
+    <string name="app_edit_footer">TrueNAS prüft vor dem Speichern alles noch einmal. Eine laufende App wird mit den neuen Einstellungen neu gestartet; eine gestoppte App bleibt gestoppt.</string>
+    <string name="app_rollback">Zu einer älteren Version zurück</string>
+    <string name="app_rollback_sub">Neueste behaltene: %1$s</string>
+    <string name="app_rollback_title">Zu einer älteren Version von %1$s zurück?</string>
+    <string name="app_rollback_body">Die App wird gestoppt und mit der damaligen Version und den damaligen Einstellungen neu gestartet. Neuere Versionen verschwinden aus dieser Liste.</string>
+    <string name="app_rollback_data">Auch ihre Daten zurücksetzen</string>
+    <string name="app_rollback_data_sub">Von TrueNAS für die App angelegter Speicher (ix-volumes) kehrt zum Snapshot dieser Version zurück: Alles seitdem Gespeicherte geht verloren. Deine eigenen Ordner ändern sich nie.</string>
+    <string name="app_rolled_back">%1$s läuft wieder mit %2$s</string>
 </resources>

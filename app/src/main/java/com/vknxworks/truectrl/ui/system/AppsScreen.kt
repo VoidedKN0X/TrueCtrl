@@ -17,14 +17,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Article
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Stop
@@ -77,6 +83,7 @@ import com.vknxworks.truectrl.ui.components.GroupSlice
 import com.vknxworks.truectrl.ui.components.PollWhileVisible
 import com.vknxworks.truectrl.ui.components.ScreenTopBar
 import com.vknxworks.truectrl.ui.components.errorMessage
+import com.vknxworks.truectrl.ui.nav.AppEditRoute
 import com.vknxworks.truectrl.ui.nav.AppLogsRoute
 import com.vknxworks.truectrl.ui.nav.AppUpdatesRoute
 import androidx.compose.ui.res.pluralStringResource
@@ -102,6 +109,7 @@ fun AppsScreen() {
     var sheetFor by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<Pair<AppDetail, AppVerb>?>(null) }
     var uninstall by remember { mutableStateOf<AppDetail?>(null) }
+    var rollback by remember { mutableStateOf<Pair<AppDetail, List<String>>?>(null) }
     val busy = remember { mutableStateListOf<String>() }
     val snackbar = remember { SnackbarHostState() }
     val canWrite = c.sessions.canWrite("APPS_WRITE")
@@ -268,6 +276,23 @@ fun AppsScreen() {
                         })
                     }
                 }
+                if (canWrite && idle && !app.customApp && caps?.has("app.update") == true) {
+                    GroupRow(stringResource(R.string.app_edit), stringResource(R.string.app_edit_sub), Icons.Outlined.Tune, showChevron = true, onClick = {
+                        sheetFor = null
+                        nav.navigate(AppEditRoute(app.name))
+                    })
+                }
+                // TrueNAS refuses a rollback of a stopped app.
+                if (canWrite && idle && !app.customApp && app.state != "STOPPED" && app.state != "STOPPING" && caps?.has("app.rollback") == true && caps.has("app.rollback_versions")) {
+                    var versions by remember(app.name, app.version) { mutableStateOf<List<String>>(emptyList()) }
+                    LaunchedEffect(app.name, app.version) { versions = runCatching { c.system.rollbackVersions(app.name) }.getOrDefault(emptyList()) }
+                    if (versions.isNotEmpty()) {
+                        GroupRow(stringResource(R.string.app_rollback), stringResource(R.string.app_rollback_sub, versions.first()), Icons.Outlined.History, onClick = {
+                            sheetFor = null
+                            rollback = app to versions
+                        })
+                    }
+                }
                 if (canUninstall && idle) {
                     GroupRow(
                         stringResource(R.string.app_uninstall),
@@ -292,6 +317,25 @@ fun AppsScreen() {
                             nav.navigate(AppLogsRoute(app.name, ct.id, ct.service))
                         },
                     )
+                }
+            }
+        }
+    }
+
+    rollback?.let { (a, versions) ->
+        RollbackDialog(a, versions, onDismiss = { rollback = null }) { version, restoreData ->
+            rollback = null
+            busy += a.name
+            scope.launch {
+                try {
+                    c.system.rollbackApp(a.name, version, restoreData)
+                    load()
+                    c.overview.refresh()
+                    snackbar.showSnackbar(context.getString(R.string.app_rolled_back, a.name, version))
+                } catch (e: Exception) {
+                    snackbar.showSnackbar(errorMessage(context, e, server?.host.orEmpty()))
+                } finally {
+                    busy -= a.name
                 }
             }
         }
@@ -395,6 +439,49 @@ private fun UninstallDialog(app: AppDetail, onDismiss: () -> Unit, onConfirm: (B
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = { onConfirm(removeVolumes) }, enabled = ok) {
                 Text(stringResource(R.string.app_uninstall), color = if (ok) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Picks the version to go back to, and whether the app's own storage goes back with it (TrueNAS's default). */
+@Composable
+private fun RollbackDialog(app: AppDetail, versions: List<String>, onDismiss: () -> Unit, onConfirm: (String, Boolean) -> Unit) {
+    var version by remember { mutableStateOf(versions.first()) }
+    var restore by remember { mutableStateOf(false) }
+    com.vknxworks.truectrl.ui.components.CtrlDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.app_rollback_title, app.name)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.app_rollback_body))
+                Column(Modifier.selectableGroup()) {
+                    versions.forEach { v ->
+                        androidx.compose.foundation.layout.Row(
+                            Modifier.fillMaxWidth().selectable(selected = v == version, role = androidx.compose.ui.semantics.Role.RadioButton) { version = v }.padding(vertical = 10.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.RadioButton(selected = v == version, onClick = null)
+                            Text(v, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge, color = CtrlColors.Text)
+                        }
+                    }
+                }
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().switchToggle(restore) { restore = it },
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text(stringResource(R.string.app_rollback_data), style = MaterialTheme.typography.bodyLarge, color = CtrlColors.Text)
+                        Text(stringResource(R.string.app_rollback_data_sub), style = MaterialTheme.typography.bodySmall)
+                    }
+                    com.vknxworks.truectrl.ui.components.CtrlSwitch(restore, onCheckedChange = null)
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { onConfirm(version, restore) }) {
+                Text(stringResource(R.string.app_rollback), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

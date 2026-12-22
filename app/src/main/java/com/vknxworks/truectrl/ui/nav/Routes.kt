@@ -38,6 +38,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object CatalogRoute
 @Serializable data class CatalogAppRoute(val name: String, val train: String)
 @Serializable data class AppInstallRoute(val name: String, val train: String)
+@Serializable data class AppEditRoute(val name: String)
 
 // Account and settings, opened from the profile picture
 @Serializable data object YouRoute

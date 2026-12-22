@@ -63,6 +63,21 @@ data class AppDetail(
     }
 }
 
+/** An installed app's settings form: the questions of its version and its current values. */
+data class AppSettings(val version: String, val schema: JsonObject, val config: JsonObject) {
+    companion object {
+        /** From app.get_instance with its schema and configuration; null when either is missing (a custom app has no form). */
+        fun from(j: JsonElement): AppSettings? {
+            val o = j.obj() ?: return null
+            val details = o["version_details"].obj() ?: return null
+            val schema = details["schema"].obj() ?: return null
+            val config = o["config"].obj() ?: return null
+            if (o["custom_app"].bool() == true || schema["questions"].arr().isNullOrEmpty()) return null
+            return AppSettings(o["human_version"].str() ?: o["version"].str().orEmpty(), schema, config)
+        }
+    }
+}
+
 /** A TrueNAS job from core.get_jobs. */
 data class JobInfo(
     val id: Long,
@@ -149,6 +164,38 @@ class SystemRepository(private val sessions: Sessions) {
         }
         val method = "app." + verb.name.lowercase()
         Jobs.awaitResult(c, c.call(method, args), timeoutMs = 600_000)
+    }
+
+    /** The versions [name] can go back to (app.rollback_versions), newest first. */
+    suspend fun rollbackVersions(name: String): List<String> =
+        conn().call("app.rollback_versions", listOf(JsonPrimitive(name))).arr()?.mapNotNull { it.str() }.orEmpty()
+            .sortedWith { a, b -> CatalogDetail.compareVersions(b, a) }
+
+    /** Puts [name] back to [version] and waits for the job; [restoreData] also rolls back the storage TrueNAS made for it. */
+    suspend fun rollbackApp(name: String, version: String, restoreData: Boolean) {
+        val c = conn()
+        val options = buildJsonObject {
+            put("app_version", version)
+            put("rollback_snapshot", restoreData)
+        }
+        Jobs.awaitResult(c, c.call("app.rollback", listOf(JsonPrimitive(name), options)), timeoutMs = 600_000)
+    }
+
+    /** The settings form of the installed app [name]: its version's questions and the values it runs with. */
+    suspend fun appSettings(name: String): AppSettings? {
+        val options = buildJsonObject {
+            put("extra", buildJsonObject {
+                put("include_app_schema", true)
+                put("retrieve_config", true)
+            })
+        }
+        return AppSettings.from(conn().call("app.get_instance", listOf(JsonPrimitive(name), options)))
+    }
+
+    /** Saves new [values] for [name] (app.update, a job): a running app is restarted with them. Returns once TrueNAS accepted them. */
+    suspend fun updateApp(name: String, values: JsonObject) {
+        val c = conn()
+        Jobs.awaitStart(c, c.call("app.update", listOf(JsonPrimitive(name), buildJsonObject { put("values", values) })), graceMs = 5_000)
     }
 
     /**

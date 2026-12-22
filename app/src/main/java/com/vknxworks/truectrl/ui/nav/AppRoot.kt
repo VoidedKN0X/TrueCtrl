@@ -153,6 +153,25 @@ private fun MainScaffold() {
         if (!covered && notificationsInUse) notificationAccess.askOnce()
     }
 
+    // App shortcuts: go to the right page, on top of its own tab (once unlocked, so the lock isn't passed).
+    val shortcut by Shortcuts.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(shortcut, covered) {
+        val target = shortcut
+        if (target == null || covered) return@LaunchedEffect
+        Shortcuts.consumed()
+        when (target) {
+            Shortcuts.Target.ALERTS -> {
+                navController.popBackStack(OverviewRoute, false)
+                navController.navigate(AlertsRoute) { launchSingleTop = true }
+            }
+            Shortcuts.Target.STORAGE -> if (selectedIndex != 1) selectTab(1)
+            Shortcuts.Target.APPS -> {
+                navController.popBackStack(OverviewRoute, false)
+                navController.navigate(AppsRoute) { launchSingleTop = true }
+            }
+        }
+    }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
@@ -278,6 +297,7 @@ private fun AppNavHost(navController: NavHostController) {
             val r = it.toRoute<AppInstallRoute>()
             com.vknxworks.truectrl.ui.system.AppInstallScreen(r.name, r.train)
         }
+        composable<AppEditRoute> { com.vknxworks.truectrl.ui.system.AppEditScreen(it.toRoute<AppEditRoute>().name) }
         composable<JobsRoute> { com.vknxworks.truectrl.ui.system.JobsScreen() }
         composable<UpdatesRoute> { com.vknxworks.truectrl.ui.system.UpdatesScreen() }
         composable<NetworkRoute> { com.vknxworks.truectrl.ui.system.NetworkScreen() }

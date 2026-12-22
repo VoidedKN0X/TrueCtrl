@@ -49,7 +49,8 @@ data class AppDetail(
                 state = o["state"].str().orEmpty(),
                 version = o["human_version"].str() ?: o["version"].str().orEmpty(),
                 upgradeAvailable = o["upgrade_available"].bool() ?: false,
-                latestVersion = o["latest_version"].str(),
+                // TrueNAS 24.10 names the new version here; 25.04 and later only say that there is one.
+                latestVersion = (o["human_latest_version"].str() ?: o["latest_version"].str())?.takeIf { it.isNotBlank() },
                 imageUpdates = o["image_updates_available"].bool() ?: false,
                 customApp = o["custom_app"].bool() ?: false,
                 portals = o["portals"].obj()?.mapNotNull { (k, v) -> v.str()?.let { k to it } }?.toMap().orEmpty(),

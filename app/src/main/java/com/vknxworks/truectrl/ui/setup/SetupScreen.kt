@@ -207,7 +207,15 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
             return
         }
         if (!url.isHttps && !httpOk) {
-            httpPrompt = true
+            // Plain HTTP only to a NAS on your own network (home, VPN), never across the internet: asked about
+            // only when the address is a private one.
+            busy = true
+            error = null
+            scope.launch {
+                val private = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vknxworks.truectrl.data.server.PrivateHosts.isPrivateHost(url.host) }
+                busy = false
+                if (private) httpPrompt = true else error = context.getString(R.string.http_public_refused, url.host)
+            }
             return
         }
         busy = true
@@ -378,10 +386,15 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
                         onValueChange = { username = it.trim() },
                         label = { Text(stringResource(R.string.field_username)) },
                         placeholder = { Text(stringResource(R.string.field_username_hint)) },
-                        supportingText = if (method == AuthMethod.API_KEY) {
-                            { Text(stringResource(R.string.field_username_key_note)) }
-                        } else {
-                            null
+                        supportingText = when {
+                            // The built-in administrators work, but give the phone every right on the NAS: say so here.
+                            username.lowercase() in setOf("root", "admin", "truenas_admin") -> {
+                                { Text(stringResource(R.string.field_username_admin_note)) }
+                            }
+                            method == AuthMethod.API_KEY -> {
+                                { Text(stringResource(R.string.field_username_key_note)) }
+                            }
+                            else -> null
                         },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next, autoCorrectEnabled = false),

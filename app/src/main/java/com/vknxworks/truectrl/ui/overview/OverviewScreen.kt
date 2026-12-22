@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -150,7 +151,7 @@ fun OverviewScreen() {
                     modifier = Modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current),
                 )
             } else {
-                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+                LazyColumn(Modifier.fillMaxSize(), state = com.vknxworks.truectrl.ui.nav.rememberTabTopList(com.vknxworks.truectrl.ui.nav.OverviewRoute), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                     item(key = "headline") { Headline(snapshot.info ?: access.info, server?.name.orEmpty(), access.connected) }
                     item(key = "system") {
                         SystemCard(
@@ -253,14 +254,14 @@ private fun SystemCard(
         val poolUsed = pools.sumOf { it.allocated }
         val poolFraction = if (poolSize > 0) poolUsed.toDouble() / poolSize else null
         if (memTotal > 0 || poolSize > 0) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CtrlMetricCard(
                     label = stringResource(R.string.overview_memory),
                     value = memUsed?.let { formatBytes(it.toLong()) } ?: formatBytes(memTotal),
                     unit = if (memUsed != null && memTotal > 0) stringResource(R.string.overview_of_total, formatBytes(memTotal)) else null,
                     fraction = memFraction ?: if (memTotal > 0) 0.0 else null,
                     barColor = usageColor(memFraction, maxOf(memWarn, 90), CtrlColors.Text),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 CtrlMetricCard(
                     label = stringResource(R.string.overview_storage),
@@ -268,7 +269,7 @@ private fun SystemCard(
                     unit = if (poolSize > 0) stringResource(R.string.overview_of_total, formatBytes(poolSize)) else null,
                     fraction = poolFraction ?: if (poolSize > 0) 0.0 else null,
                     barColor = usageColor(poolFraction, poolWarn, CtrlColors.Text),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                     onClick = onStorage,
                 )
             }

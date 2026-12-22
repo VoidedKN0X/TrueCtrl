@@ -74,18 +74,13 @@ import com.vknxworks.truectrl.ui.theme.Gutter
 
 // The Ctrl / Signal building blocks shared by every screen.
 
-/** The "TRUE/CTRL" wordmark: JetBrains Mono, wide tracking, the slash in the accent. */
+/** The app's name at the top of the main tabs, written as in every Ctrl app ("TrueCtrl"). */
 @Composable
-fun CtrlWordmark(name: String, suffix: String, modifier: Modifier = Modifier) {
+fun CtrlWordmark(modifier: Modifier = Modifier) {
     Text(
-        buildAnnotatedString {
-            append(name.uppercase())
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append(suffix.uppercase())
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        modifier = modifier,
+        androidx.compose.ui.res.stringResource(com.vknxworks.truectrl.R.string.app_name), modifier = modifier,
+        style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -162,21 +157,16 @@ fun CtrlMetricCard(
     CtrlCard(modifier, onClick = onClick) {
         CtrlLabel(label)
         Spacer(Modifier.height(10.dp))
+        // The number on its own line, made smaller rather than cut when the card is narrow or the text large; the
+        // total under it. Side by side they were cut ("43.0 GiB / 64…") on a phone of ordinary width.
+        var shrink by androidx.compose.runtime.remember(value) { androidx.compose.runtime.mutableFloatStateOf(1f) }
         Text(
-            buildAnnotatedString {
-                append(value)
-                if (!unit.isNullOrBlank()) {
-                    withStyle(SpanStyle(fontSize = MaterialTheme.typography.bodyMedium.fontSize, color = CtrlColors.Muted, letterSpacing = MaterialTheme.typography.bodyMedium.letterSpacing)) {
-                        append(" ")
-                        append(unit)
-                    }
-                }
-            },
-            style = CtrlType.Metric,
-            color = CtrlColors.Text,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            value, style = CtrlType.Metric, fontSize = CtrlType.Metric.fontSize * shrink, color = CtrlColors.Text, maxLines = 1, softWrap = false,
+            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow && shrink > 0.45f) shrink *= 0.88f },
         )
+        if (!unit.isNullOrBlank()) {
+            Text(unit, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
         if (fraction != null) {
             Spacer(Modifier.height(10.dp))
             UsageBar(fraction, barColor, height = 6.dp)
@@ -464,6 +454,20 @@ fun CtrlProgressBar(progress: (() -> Float)?, modifier: Modifier = Modifier, col
 @Composable
 fun ctrlSegmentShape(index: Int, count: Int) =
     SegmentedButtonDefaults.itemShape(index = index, count = count, baseShape = CtrlShapes.Control)
+
+/**
+ * The name on a segmented button: always one line. At large text or with a long word it gets smaller first
+ * ("Datasets" stays whole instead of wrapping to "Dataset / s" and making its button taller than its neighbours).
+ */
+@Composable
+fun SegmentLabel(text: String) {
+    var shrink by androidx.compose.runtime.remember(text) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    val style = androidx.compose.material3.LocalTextStyle.current
+    Text(
+        text, fontSize = style.fontSize * shrink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+        onTextLayout = { if (it.hasVisualOverflow && shrink > 0.6f) shrink *= 0.9f },
+    )
+}
 
 /** Segmented control colours: accent for the selected part, surface for the rest. */
 @Composable

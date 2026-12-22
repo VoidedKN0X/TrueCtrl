@@ -4,6 +4,26 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.28.0 (2026-12-22)
+
+Checked on a phone (Android 16) against a stand-in TrueNAS: all five tabs in English, Dutch, French and German, light and dark, at large text and in landscape; installed over 0.27.3 with a server set up, which was still there afterwards.
+
+### Added
+- **Tap the tab you're on to go back to the top** of its page, on all five tabs (also on the side rail in landscape).
+
+### Changed
+- **Plain HTTP only on your own network.** A new server with an `http://` address is now only accepted when the address is a private one (your home network or a VPN); for an address on the internet TrueCtrl says why and asks for the `https://` address. Servers you already added keep working.
+- **A note under the username** when you sign in as `root`, `admin` or `truenas_admin`: these are full administrators, and a separate TrueNAS user for TrueCtrl with only the roles it needs is safer.
+- **The keyboard is asked not to learn** what you type in the app.
+- **"TrueCtrl" at the top** is written like the name of every other Ctrl app (it read "TRUE/CTRL").
+- **Releases are now also signed with APK Signature Scheme v3**, with the same key as before: updates install as usual. Each build is checked for libraries with known flaws and for permissions that weren't there before, and the unit tests must pass before a release is made.
+
+### Fixed
+- **The Overview cut its totals** ("43.0 GiB / 64…"): the Memory and Storage cards show the amount in use with the total under it, and are equally tall.
+- **Apps with an upgrade ended in "Upgrade to"** with nothing after it on TrueNAS 25.04 and later, which no longer names the new version in the app list: they now say "Upgrade available".
+- **The name of the tab you're on often stayed hidden** in the bottom bar after switching tabs; it now shows whenever it fits.
+- **Large text:** the Pools / Datasets / Disks switch keeps each name on one line instead of breaking "Datasets" in two.
+
 ## v0.27.3 (2026-12-22)
 
 ### Changed
@@ -456,7 +476,7 @@ Crash fixes when leaving a locked app, safer catalog images, and plain HTTP for 
 ### New
 
 - **Create SMB shares**: on the Sharing tab, **New SMB share** below the SMB shares. Pick a dataset (its mount point becomes the path, and its name the share name until you type your own) or type a path under /mnt/, then set the name, an optional description, the purpose (the purposes your TrueNAS offers, such as Default share, Multi-protocol, Time Machine or Private datasets), and whether the share is enabled, read-only, shown in the share list, uses access based share enumeration and allows guests. The name is checked the way TrueNAS checks it (up to 80 characters, no `\ / [ ] : | < > + = ; , * ? " %`, not global, printers or homes) before you can save.
-- **Create NFS shares**: **New NFS share** below the NFS shares, with the path or dataset, description, enabled and read-only, the allowed networks (CIDR, like 192.168.1.0/24) and hosts or IP addresses (one per line, up to 42 of each; both empty allows every client), map root user and group or map all user and group (TrueCtrl stops you from setting both), and the security types (SYS, KRB5, KRB5I, KRB5P; none set uses TrueNAS's default).
+- **Create NFS shares**: **New NFS share** below the NFS shares, with the path or dataset, description, enabled and read-only, the allowed networks (CIDR, like 192.168.0.0/24) and hosts or IP addresses (one per line, up to 42 of each; both empty allows every client), map root user and group or map all user and group (TrueCtrl stops you from setting both), and the security types (SYS, KRB5, KRB5I, KRB5P; none set uses TrueNAS's default).
 - **Edit shares**: tap an SMB or NFS share to open all its settings and save changes. Settings TrueCtrl doesn't show (such as an SMB share's audit settings or its purpose options like a Time Machine quota) are kept as they are; changing an SMB share's purpose on TrueNAS 25.10 starts that purpose from its defaults.
 - **Delete shares**: **Delete share** at the bottom of a share's page, after a confirmation. Only the share is removed: the dataset and its files stay. Connected SMB clients are disconnected, and NFS clients lose the export.
 - **Service check and start**: a share's page shows whether the SMB or NFS service is running and starts on boot. When it isn't, there's a button to start it and set it to start on boot, and after creating or saving an enabled share TrueCtrl asks whether to do that, so a new share works straight away and after a restart.

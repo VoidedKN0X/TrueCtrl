@@ -139,7 +139,9 @@ fun SystemScreen() {
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalBottomClearance.current + 16.dp)) {
+                val page = rememberScrollState()
+                com.vknxworks.truectrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.truectrl.ui.nav.SystemRoute, page)
+                Column(Modifier.fillMaxSize().verticalScroll(page).padding(bottom = LocalBottomClearance.current + 16.dp)) {
                     Group(stringResource(R.string.system_this_server)) {
                         GroupRow(hostname, listOfNotNull(info?.version?.ifBlank { null }, server?.host).distinct().joinToString("  ·  "), Icons.Outlined.Dns)
                         if (info != null) {

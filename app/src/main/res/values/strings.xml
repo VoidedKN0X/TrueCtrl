@@ -60,6 +60,7 @@
     <string name="address_http_warning">Not encrypted (HTTP). Your password and everything TrueCtrl shows are sent in the clear. Fine on your home network or a VPN, risky anywhere else.</string>
     <string name="http_title">Use an unencrypted connection?</string>
     <string name="http_body">%1$s is a plain HTTP address. Your TrueNAS password, one-time codes and everything TrueCtrl reads or changes are then sent unencrypted, and anyone on the network can read them. That\'s fine on your home network or over a VPN like Tailscale, but risky anywhere else. API keys are never sent over HTTP, because TrueNAS revokes a key that\'s used without encryption.</string>
+    <string name="http_public_refused">%1$s is on the internet and uses plain HTTP. TrueCtrl only connects without encryption to a server on your own network (at home or over a VPN). Use its https:// address.</string>
     <string name="http_confirm">Use HTTP</string>
     <string name="server_not_encrypted">Not encrypted (HTTP)</string>
     <string name="auth_method">Sign in with</string>
@@ -70,6 +71,7 @@
     <string name="field_username">Username</string>
     <string name="field_username_hint">truectrl</string>
     <string name="field_username_key_note">The TrueNAS user the API key belongs to</string>
+    <string name="field_username_admin_note">This is a full administrator. A separate TrueNAS user for TrueCtrl, with only the roles it needs, is safer: the README shows how.</string>
     <string name="field_api_key">API key</string>
     <string name="field_password">Password</string>
     <string name="show_secret">Show</string>
@@ -768,7 +770,7 @@
     <string name="share_group_clients">Allowed clients</string>
     <string name="share_networks">Networks (one per line)</string>
     <string name="share_hosts">Hosts or IP addresses (one per line)</string>
-    <string name="share_clients_hint">Networks in CIDR form (192.168.1.0/24) and hostnames or IP addresses, up to %1$d of each. Leave both empty to allow every client.</string>
+    <string name="share_clients_hint">Networks in CIDR form (192.168.0.0/24) and hostnames or IP addresses, up to %1$d of each. Leave both empty to allow every client.</string>
     <string name="share_group_mapping">User mapping</string>
     <string name="share_maproot_user">Map root to user</string>
     <string name="share_maproot_group">Map root to group</string>
@@ -871,6 +873,7 @@
     <string name="app_deploying">Deploying</string>
     <string name="app_stopping">Stopping</string>
     <string name="app_crashed">Crashed</string>
+    <string name="app_upgrade_available">Upgrade available</string>
     <string name="app_upgrade_to">Upgrade to %1$s</string>
     <string name="app_image_updates">Image updates</string>
     <string name="app_open_portal">Open %1$s</string>

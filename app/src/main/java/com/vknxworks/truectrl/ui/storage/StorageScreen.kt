@@ -113,7 +113,7 @@ fun StorageScreen() {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter)) {
             listOf(R.string.storage_pools, R.string.storage_datasets, R.string.storage_disks).forEachIndexed { i, label ->
                 SegmentedButton(selected = section == i, onClick = { section = i }, shape = ctrlSegmentShape(i, 3), colors = ctrlSegmentColors()) {
-                    Text(stringResource(label))
+                    com.vknxworks.truectrl.ui.components.SegmentLabel(stringResource(label))
                 }
             }
         }
@@ -159,7 +159,7 @@ fun StorageScreen() {
                     stringResource(R.string.datasets_none_body),
                     Modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current),
                 )
-                section == 1 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = bottom) {
+                section == 1 -> LazyColumn(Modifier.fillMaxSize(), state = com.vknxworks.truectrl.ui.nav.rememberTabTopList(com.vknxworks.truectrl.ui.nav.StorageRoute), contentPadding = bottom) {
                     byPool.forEach { (pool, list) ->
                         itemsIndexed(
                             list,
@@ -193,7 +193,7 @@ fun StorageScreen() {
                     stringResource(R.string.pools_none_body),
                     Modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current),
                 )
-                section == 0 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = bottom) {
+                section == 0 -> LazyColumn(Modifier.fillMaxSize(), state = com.vknxworks.truectrl.ui.nav.rememberTabTopList(com.vknxworks.truectrl.ui.nav.StorageRoute), contentPadding = bottom) {
                     items(snapshot.pools, key = { "pool-" + it.info.id }) { pool ->
                         PoolCard(pool, settings.poolWarnPercent) { nav.navigate(PoolRoute(pool.info.id)) }
                     }
@@ -204,7 +204,7 @@ fun StorageScreen() {
                     stringResource(R.string.disks_none_body),
                     Modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current),
                 )
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = bottom) {
+                else -> LazyColumn(Modifier.fillMaxSize(), state = com.vknxworks.truectrl.ui.nav.rememberTabTopList(com.vknxworks.truectrl.ui.nav.StorageRoute), contentPadding = bottom) {
                     val disks = snapshot.disks
                     itemsIndexed(
                         disks,

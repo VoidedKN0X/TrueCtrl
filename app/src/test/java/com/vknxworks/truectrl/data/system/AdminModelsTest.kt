@@ -30,11 +30,11 @@ class AdminModelsTest {
     fun instanceReadsImageAndAddresses() {
         val i = InstanceInfo.from(
             json("""{"id": "web", "name": "web", "type": "CONTAINER", "status": "STOPPED", "cpu": null, "memory": null, "autostart": false,
-                "aliases": [{"type": "INET", "address": "192.168.1.50", "netmask": 24}], "image": {"os": "Debian", "release": "trixie"}}"""),
+                "aliases": [{"type": "INET", "address": "192.168.0.50", "netmask": 24}], "image": {"os": "Debian", "release": "trixie"}}"""),
         )!!
         assertFalse(i.running)
         assertEquals("Debian trixie", i.image)
-        assertEquals(listOf("192.168.1.50"), i.addresses)
+        assertEquals(listOf("192.168.0.50"), i.addresses)
         assertNull(i.memory)
     }
 
@@ -67,7 +67,7 @@ class AdminModelsTest {
     @Test
     fun auditEntryTakesTheMethodDescription() {
         val e = AuditEntry.from(
-            json("""{"audit_id": "abc", "message_timestamp": 1760000000, "timestamp": {"${'$'}date": 1760000000000}, "address": "192.168.1.20", "username": "admin",
+            json("""{"audit_id": "abc", "message_timestamp": 1760000000, "timestamp": {"${'$'}date": 1760000000000}, "address": "192.168.0.20", "username": "admin",
                 "session": "s", "service": "MIDDLEWARE", "service_data": null, "event": "METHOD_CALL",
                 "event_data": {"method": "pool.scrub", "description": "Start scrub on tank", "authenticated": true}, "success": false}"""),
             0,

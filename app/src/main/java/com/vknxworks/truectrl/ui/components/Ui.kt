@@ -137,7 +137,7 @@ fun ScreenTopBar(
     }
 }
 
-/** The main tabs' top bar: the TRUE/CTRL wordmark on the left, the profile picture on the right. */
+/** The main tabs' top bar: the app's name on the left, the profile picture on the right. */
 @Composable
 fun CtrlTopBar(
     modifier: Modifier = Modifier,
@@ -145,15 +145,14 @@ fun CtrlTopBar(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Row(modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        val appName = stringResource(R.string.app_name)
-        CtrlWordmark("TRUE", "CTRL", Modifier.weight(1f).semantics { contentDescription = appName })
+        CtrlWordmark(Modifier.weight(1f))
         CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { trailing() }
         if (showProfile) ProfileButton()
     }
 }
 
 /**
- * The main tabs' header: the TRUE/CTRL wordmark and the profile picture, then the tab's name as a
+ * The main tabs' header: the app's name and the profile picture, then the tab's name as a
  * big headline below.
  */
 @Composable

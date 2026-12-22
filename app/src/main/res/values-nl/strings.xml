@@ -43,6 +43,7 @@
     <string name="address_http_warning">Niet versleuteld (HTTP). Je wachtwoord en alles wat TrueCtrl toont, gaan leesbaar over het netwerk. Prima op je thuisnetwerk of via een VPN, riskant op andere plekken.</string>
     <string name="http_title">Een onversleutelde verbinding gebruiken?</string>
     <string name="http_body">%1$s is een gewoon HTTP-adres. Je TrueNAS-wachtwoord, eenmalige codes en alles wat TrueCtrl leest of wijzigt, worden dan onversleuteld verstuurd, en iedereen op het netwerk kan ze lezen. Dat is prima op je thuisnetwerk of via een VPN zoals Tailscale, maar riskant op andere plekken. API-sleutels worden nooit over HTTP verstuurd, want TrueNAS trekt een sleutel in die zonder versleuteling gebruikt wordt.</string>
+    <string name="http_public_refused">%1$s staat op het internet en gebruikt gewoon HTTP. TrueCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN). Gebruik het https://-adres.</string>
     <string name="http_confirm">HTTP gebruiken</string>
     <string name="server_not_encrypted">Niet versleuteld (HTTP)</string>
     <string name="auth_method">Aanmelden met</string>
@@ -52,6 +53,7 @@
     <string name="auth_password_note">Meldt aan met je TrueNAS-login. Tweestapscodes werken, maar dan heb je een nieuwe code nodig telkens TrueCtrl opnieuw verbindt. Een API-sleutel is dus makkelijker.</string>
     <string name="field_username">Gebruikersnaam</string>
     <string name="field_username_key_note">De TrueNAS-gebruiker van wie de API-sleutel is</string>
+    <string name="field_username_admin_note">Dit is een volledige beheerder. Een aparte TrueNAS-gebruiker voor TrueCtrl, met alleen de rollen die nodig zijn, is veiliger: de README legt uit hoe.</string>
     <string name="field_api_key">API-sleutel</string>
     <string name="field_password">Wachtwoord</string>
     <string name="show_secret">Tonen</string>
@@ -687,7 +689,7 @@
     <string name="share_group_clients">Toegelaten clients</string>
     <string name="share_networks">Netwerken (één per regel)</string>
     <string name="share_hosts">Hosts of IP-adressen (één per regel)</string>
-    <string name="share_clients_hint">Netwerken in CIDR-vorm (192.168.1.0/24) en hostnamen of IP-adressen, hoogstens %1$d van elk. Laat beide leeg om elke client toe te laten.</string>
+    <string name="share_clients_hint">Netwerken in CIDR-vorm (192.168.0.0/24) en hostnamen of IP-adressen, hoogstens %1$d van elk. Laat beide leeg om elke client toe te laten.</string>
     <string name="share_group_mapping">Gebruikers toewijzen</string>
     <string name="share_maproot_user">Root toewijzen aan gebruiker</string>
     <string name="share_maproot_group">Root toewijzen aan groep</string>
@@ -785,6 +787,7 @@
     <string name="app_deploying">Wordt uitgerold</string>
     <string name="app_stopping">Wordt gestopt</string>
     <string name="app_crashed">Gecrasht</string>
+    <string name="app_upgrade_available">Upgrade beschikbaar</string>
     <string name="app_upgrade_to">Upgraden naar %1$s</string>
     <string name="app_image_updates">Image-updates</string>
     <string name="app_open_portal">%1$s openen</string>

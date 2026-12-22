@@ -25,7 +25,7 @@ class NtfyTest {
         assertEquals(NtfyProblem.BAD_TOPIC, Ntfy.target("ntfy.example.com", "disk alerts", "", "").second)
         assertEquals(NtfyProblem.BAD_TOPIC, Ntfy.target("ntfy.example.com", "a".repeat(65), "", "").second)
         // A token never goes over plain HTTP.
-        assertEquals(NtfyProblem.TOKEN_OVER_HTTP, Ntfy.target("http://192.168.1.5:8080", "nas", "tk_secret", "").second)
+        assertEquals(NtfyProblem.TOKEN_OVER_HTTP, Ntfy.target("http://192.168.0.5:8080", "nas", "tk_secret", "").second)
         val (ok, problem) = Ntfy.target("ntfy.example.com/", "/nas_disks-1", " tk_abc ", "AB:CD")
         assertNull(problem)
         assertEquals("https://ntfy.example.com/", ok!!.server.toString())
@@ -33,7 +33,7 @@ class NtfyTest {
         assertEquals("tk_abc", ok.token)
         assertEquals("AB:CD", ok.certPin)
         // Plain HTTP without a token is allowed (the settings screen warns).
-        assertNull(Ntfy.target("http://192.168.1.5:8080", "nas", "", "").second)
+        assertNull(Ntfy.target("http://192.168.0.5:8080", "nas", "", "").second)
     }
 
     @Test

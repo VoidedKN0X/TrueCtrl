@@ -47,6 +47,7 @@
     <string name="address_http_warning">Nicht verschlüsselt (HTTP). Dein Passwort und alles, was TrueCtrl anzeigt, werden im Klartext gesendet. In Ordnung im Heimnetz oder über ein VPN, überall sonst riskant.</string>
     <string name="http_title">Unverschlüsselte Verbindung verwenden?</string>
     <string name="http_body">%1$s ist eine einfache HTTP-Adresse. Dann werden dein TrueNAS-Passwort, Einmalcodes und alles, was TrueCtrl liest oder ändert, unverschlüsselt gesendet, und jeder im Netzwerk kann es mitlesen. Im Heimnetz oder über ein VPN wie Tailscale ist das in Ordnung, überall sonst riskant. API-Schlüssel werden nie über HTTP gesendet, weil TrueNAS einen Schlüssel widerruft, der ohne Verschlüsselung benutzt wird.</string>
+    <string name="http_public_refused">%1$s liegt im Internet und verwendet unverschlüsseltes HTTP. TrueCtrl verbindet sich ohne Verschlüsselung nur mit einem Server in deinem eigenen Netzwerk (zu Hause oder über ein VPN). Verwende die https://-Adresse.</string>
     <string name="http_confirm">HTTP verwenden</string>
     <string name="server_not_encrypted">Nicht verschlüsselt (HTTP)</string>
     <string name="auth_method">Anmelden mit</string>
@@ -57,6 +58,7 @@
     <string name="field_username">Benutzername</string>
     <string name="field_username_hint">truectrl</string>
     <string name="field_username_key_note">Der TrueNAS-Benutzer, zu dem der API-Schlüssel gehört</string>
+    <string name="field_username_admin_note">Das ist ein vollwertiger Administrator. Ein eigener TrueNAS-Benutzer für TrueCtrl nur mit den nötigen Rollen ist sicherer: Die README zeigt, wie.</string>
     <string name="field_api_key">API-Schlüssel</string>
     <string name="field_password">Passwort</string>
     <string name="show_secret">Anzeigen</string>
@@ -709,7 +711,7 @@
     <string name="share_group_clients">Zugelassene Clients</string>
     <string name="share_networks">Netzwerke (eines pro Zeile)</string>
     <string name="share_hosts">Hosts oder IP-Adressen (eine pro Zeile)</string>
-    <string name="share_clients_hint">Netzwerke in CIDR-Form (192.168.1.0/24) und Hostnamen oder IP-Adressen, je bis zu %1$d. Beide leer lassen, um jeden Client zuzulassen.</string>
+    <string name="share_clients_hint">Netzwerke in CIDR-Form (192.168.0.0/24) und Hostnamen oder IP-Adressen, je bis zu %1$d. Beide leer lassen, um jeden Client zuzulassen.</string>
     <string name="share_group_mapping">Benutzerzuordnung</string>
     <string name="share_maproot_user">Root dem Benutzer zuordnen</string>
     <string name="share_maproot_group">Root der Gruppe zuordnen</string>
@@ -809,6 +811,7 @@
     <string name="app_deploying">Wird bereitgestellt</string>
     <string name="app_stopping">Wird gestoppt</string>
     <string name="app_crashed">Abgestürzt</string>
+    <string name="app_upgrade_available">Aktualisierung verfügbar</string>
     <string name="app_upgrade_to">Auf %1$s aktualisieren</string>
     <string name="app_image_updates">Image-Updates</string>
     <string name="app_open_portal">%1$s öffnen</string>

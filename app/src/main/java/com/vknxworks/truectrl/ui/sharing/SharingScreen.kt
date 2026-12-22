@@ -124,7 +124,7 @@ fun SharingScreen() {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter)) {
                 listOf(R.string.sharing_shares, R.string.sharing_services).forEachIndexed { i, label ->
                     SegmentedButton(selected = section == i, onClick = { section = i }, shape = ctrlSegmentShape(i, 2), colors = ctrlSegmentColors()) {
-                        Text(stringResource(label))
+                        com.vknxworks.truectrl.ui.components.SegmentLabel(stringResource(label))
                     }
                 }
             }
@@ -155,7 +155,7 @@ fun SharingScreen() {
                         Modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current),
                     )
                 } else {
-                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+                    LazyColumn(Modifier.fillMaxSize(), state = com.vknxworks.truectrl.ui.nav.rememberTabTopList(com.vknxworks.truectrl.ui.nav.SharingRoute), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                         if (section == 0) {
                             item(key = "smb") {
                                 val smbService = snap.services.firstOrNull { it.service == "cifs" }

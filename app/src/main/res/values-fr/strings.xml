@@ -47,6 +47,7 @@
     <string name="address_http_warning">Non chiffré (HTTP). Votre mot de passe et tout ce que TrueCtrl affiche sont envoyés en clair. Acceptable sur votre réseau domestique ou un VPN, risqué partout ailleurs.</string>
     <string name="http_title">Utiliser une connexion non chiffrée ?</string>
     <string name="http_body">%1$s est une simple adresse HTTP. Votre mot de passe TrueNAS, les codes à usage unique et tout ce que TrueCtrl lit ou modifie sont alors envoyés sans chiffrement, et n’importe qui sur le réseau peut les lire. C’est acceptable sur votre réseau domestique ou via un VPN comme Tailscale, mais risqué partout ailleurs. Les clés API ne sont jamais envoyées en HTTP, car TrueNAS révoque une clé utilisée sans chiffrement.</string>
+    <string name="http_public_refused">%1$s se trouve sur Internet et utilise HTTP sans chiffrement. TrueCtrl ne se connecte sans chiffrement qu\'à un serveur de votre propre réseau (à la maison ou via un VPN). Utilisez son adresse https://.</string>
     <string name="http_confirm">Utiliser HTTP</string>
     <string name="server_not_encrypted">Non chiffré (HTTP)</string>
     <string name="auth_method">Se connecter avec</string>
@@ -57,6 +58,7 @@
     <string name="field_username">Nom d’utilisateur</string>
     <string name="field_username_hint">truectrl</string>
     <string name="field_username_key_note">L’utilisateur TrueNAS auquel appartient la clé API</string>
+    <string name="field_username_admin_note">C\'est un administrateur complet. Un utilisateur TrueNAS séparé pour TrueCtrl, limité aux rôles nécessaires, est plus sûr : le README explique comment.</string>
     <string name="field_api_key">Clé API</string>
     <string name="field_password">Mot de passe</string>
     <string name="show_secret">Afficher</string>
@@ -709,7 +711,7 @@
     <string name="share_group_clients">Clients autorisés</string>
     <string name="share_networks">Réseaux (un par ligne)</string>
     <string name="share_hosts">Hôtes ou adresses IP (un par ligne)</string>
-    <string name="share_clients_hint">Réseaux au format CIDR (192.168.1.0/24) et noms d’hôte ou adresses IP, jusqu’à %1$d de chaque. Laissez les deux vides pour autoriser tous les clients.</string>
+    <string name="share_clients_hint">Réseaux au format CIDR (192.168.0.0/24) et noms d’hôte ou adresses IP, jusqu’à %1$d de chaque. Laissez les deux vides pour autoriser tous les clients.</string>
     <string name="share_group_mapping">Correspondance des utilisateurs</string>
     <string name="share_maproot_user">Associer root à l’utilisateur</string>
     <string name="share_maproot_group">Associer root au groupe</string>
@@ -809,6 +811,7 @@
     <string name="app_deploying">Déploiement</string>
     <string name="app_stopping">Arrêt</string>
     <string name="app_crashed">Plantée</string>
+    <string name="app_upgrade_available">Mise à niveau disponible</string>
     <string name="app_upgrade_to">Mettre à niveau vers %1$s</string>
     <string name="app_image_updates">Mises à jour d’image</string>
     <string name="app_open_portal">Ouvrir %1$s</string>

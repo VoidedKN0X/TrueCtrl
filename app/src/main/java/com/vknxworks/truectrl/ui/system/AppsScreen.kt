@@ -202,7 +202,7 @@ fun AppsScreen() {
                                 subtitle = listOfNotNull(
                                     stateLabel(app.state),
                                     app.version.ifBlank { null },
-                                    if (app.upgradeAvailable) stringResource(R.string.app_upgrade_to, app.latestVersion ?: "") else null,
+                                    if (app.upgradeAvailable) app.latestVersion?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.app_upgrade_to, it) } ?: stringResource(R.string.app_upgrade_available) else null,
                                     if (app.imageUpdates) stringResource(R.string.app_image_updates) else null,
                                 ).joinToString("  ·  "),
                                 titleColor = stateColor(app.state),
@@ -262,7 +262,7 @@ fun AppsScreen() {
                         })
                     }
                     if (app.upgradeAvailable) {
-                        GroupRow(stringResource(R.string.app_upgrade), stringResource(R.string.app_upgrade_to, app.latestVersion ?: ""), Icons.Outlined.Upgrade, onClick = {
+                        GroupRow(stringResource(R.string.app_upgrade), app.latestVersion?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.app_upgrade_to, it) } ?: stringResource(R.string.app_upgrade_available), Icons.Outlined.Upgrade, onClick = {
                             sheetFor = null
                             confirm = app to AppVerb.UPGRADE
                         })

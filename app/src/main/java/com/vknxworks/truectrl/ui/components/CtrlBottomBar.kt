@@ -72,7 +72,11 @@ fun CtrlBottomBar(
     // Pulse: a floating pill only as wide as its tabs, centred, translucent, with a soft shadow.
     // The 20 dp gutters come from where the bar is placed (AppRoot), not again here: at large text they're room for
     // the selected tab's label.
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // What is left for the selected tab's name: the bar's width less its padding, the other tabs and this tab's icon.
+        val labelStyle = MaterialTheme.typography.labelLarge
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val labelRoom = constraints.maxWidth - with(androidx.compose.ui.platform.LocalDensity.current) { (12 + (items.size - 1) * 50 + 32 + 20 + 8 + 6).dp.roundToPx() }
         Row(
             Modifier
                 .shadow(24.dp, RoundedCornerShape(percent = 50), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
@@ -112,7 +116,9 @@ fun CtrlBottomBar(
                         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(item.selectedIcon, null, Modifier.size(20.dp), tint = PulseColors.TabInk)
                             // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for TalkBack.
-                            var labelFits by remember(item.label) { mutableStateOf(true) }
+                            // Measured each time, never remembered: a name that didn't fit once (while the bar was still
+                            // settling after a tab change) isn't lost.
+                            val labelFits = measurer.measure(item.label, labelStyle, maxLines = 1, softWrap = false).size.width <= labelRoom
                             if (labelFits) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(
@@ -122,7 +128,6 @@ fun CtrlBottomBar(
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Clip,
-                                    onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
                                 )
                             }
                         }

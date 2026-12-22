@@ -135,7 +135,7 @@ fun ProtectionScreen() {
                         Modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current),
                     )
                 } else {
-                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
+                    LazyColumn(Modifier.fillMaxSize(), state = com.vknxworks.truectrl.ui.nav.rememberTabTopList(com.vknxworks.truectrl.ui.nav.ProtectionRoute), contentPadding = PaddingValues(bottom = LocalBottomClearance.current + 16.dp)) {
                         item(key = "snapshots") {
                             Group {
                                 GroupRow(

@@ -36,9 +36,9 @@
     <string name="field_name">Naam (optioneel)</string>
     <string name="field_name_hint">Standaard de hostnaam van je TrueNAS</string>
     <string name="field_address">Adres</string>
-    <string name="field_address_hint">192.168.1.9 of https://nas.example.com</string>
+    <string name="field_address_hint">192.168.0.10 of https://nas.example.com</string>
     <string name="address_resolves">Maakt verbinding met %1$s</string>
-    <string name="address_invalid">Vul het adres van je TrueNAS in, zoals 192.168.1.9 of https://nas.example.com</string>
+    <string name="address_invalid">Vul het adres van je TrueNAS in, zoals 192.168.0.10 of https://nas.example.com</string>
     <string name="address_http_api_key">API-sleutels werken niet over HTTP: TrueNAS trekt een API-sleutel in zodra die over een onversleutelde verbinding gebruikt wordt. Kies Wachtwoord, of gebruik https:// (of laat het schema weg).</string>
     <string name="address_http_warning">Niet versleuteld (HTTP). Je wachtwoord en alles wat TrueCtrl toont, gaan leesbaar over het netwerk. Prima op je thuisnetwerk of via een VPN, riskant op andere plekken.</string>
     <string name="http_title">Een onversleutelde verbinding gebruiken?</string>

@@ -12,7 +12,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class SettingsBackupTest {
-    private val server = Server(id = "a", name = "NAS", url = "https://192.168.1.9", auth = AuthMethod.API_KEY, username = "truectrl", certPin = "AA:BB", httpAccepted = false)
+    private val server = Server(id = "a", name = "NAS", url = "https://192.168.0.10", auth = AuthMethod.API_KEY, username = "truectrl", certPin = "AA:BB", httpAccepted = false)
 
     @Test
     fun exportHoldsNoSecretsOrTrust() {
@@ -40,7 +40,7 @@ class SettingsBackupTest {
         val file = SettingsBackup(
             poolWarnPercent = 90, backupMaxAgeDays = 500, hideScreenshots = false, hideRecents = true, notifyIntervalMinutes = 7,
             servers = listOf(
-                BackupServer("Renamed", "https://192.168.1.9/", "truectrl", readOnly = false, proxmoxVmId = 103),
+                BackupServer("Renamed", "https://192.168.0.10/", "truectrl", readOnly = false, proxmoxVmId = 103),
                 BackupServer("Other", "https://10.0.0.2", "root", readOnly = true),
             ),
         )
@@ -62,7 +62,7 @@ class SettingsBackupTest {
         assertTrue(applied.readOnly)
         assertEquals(103, applied.proxmoxVmId)
         assertEquals("AA:BB", applied.certPin)
-        assertEquals("https://192.168.1.9", applied.url)
+        assertEquals("https://192.168.0.10", applied.url)
     }
 
     @Test

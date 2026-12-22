@@ -94,7 +94,7 @@ That's the full list. TrueCtrl doesn't ask for your location, contacts, files, c
 ## Getting started
 
 1. [Give TrueCtrl its own user and API key](#give-truectrl-its-own-user-and-api-key) on your TrueNAS.
-2. Open TrueCtrl and enter your TrueNAS **Address**, like `192.168.1.9` or `https://nas.example.com`. Without `http://` or `https://`, TrueCtrl connects over HTTPS. Type `http://` in front only for a TrueNAS on your home network or VPN: TrueCtrl warns you first, and you'll have to sign in with a password.
+2. Open TrueCtrl and enter your TrueNAS **Address**, like `192.168.0.10` or `https://nas.example.com`. Without `http://` or `https://`, TrueCtrl connects over HTTPS. Type `http://` in front only for a TrueNAS on your home network or VPN: TrueCtrl warns you first, and you'll have to sign in with a password.
 3. Choose **API key** and enter the username and key, or choose **Password** to sign in with your TrueNAS login. Two-factor codes work too, but you'll need a new code each time TrueCtrl reconnects, so an API key is easier.
 4. Tap **Connect**. If your TrueNAS uses the self-signed certificate it created on install, compare the fingerprint TrueCtrl shows with your server's, then tap **Trust**.
 5. TrueCtrl shows what your sign-in is allowed to do. Tap **Continue**.

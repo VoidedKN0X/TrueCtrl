@@ -4,6 +4,11 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.27.3 (2026-12-22)
+
+### Changed
+- **A different example address.** The example in the address field, in its error message and in the README is now another made-up address, in every language. Nothing else changed.
+
 ## v0.27.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published, without a server: the setup screen in large text, landscape and Dutch, and coming back after Android closed the app. The other fixes are the same as in the Ctrl apps checked on the phone, and are checked here in code and unit tests.
@@ -411,7 +416,7 @@ Crash fixes when leaving a locked app, safer catalog images, and plain HTTP for 
 ### Changed
 
 - Internal cleanup: removed unused texts left over from earlier versions (no visible change).
-- **Plain HTTP for your own TrueNAS**: you can now type an address with `http://` in front (for example `http://192.168.1.9`) for a TrueNAS you only reach on your home network or over a VPN like Tailscale. Without `http://` or `https://`, TrueCtrl still always connects over HTTPS, and it never switches from HTTPS to HTTP on its own.
+- **Plain HTTP for your own TrueNAS**: you can now type an address with `http://` in front (for example `http://192.168.0.10`) for a TrueNAS you only reach on your home network or over a VPN like Tailscale. Without `http://` or `https://`, TrueCtrl still always connects over HTTPS, and it never switches from HTTPS to HTTP on its own.
 - **Warning before the first HTTP connection**: before anything is sent to an `http://` address, TrueCtrl asks **Use an unencrypted connection?** and explains that your password and everything TrueCtrl shows or changes travel unencrypted, which is fine at home or on a VPN but risky anywhere else. Tap **Use HTTP** to go on. The choice is remembered for that server; changing its address asks again.
 - **Password sign-in only over HTTP**: TrueNAS automatically revokes an API key that's used over an unencrypted connection, so TrueCtrl never sends an API key to an `http://` address. With an `http://` address the setup screen says so and asks you to choose **Password** (two-factor codes work as usual) or use `https://`.
 - **Not encrypted label**: servers on plain HTTP show **Not encrypted (HTTP)** in **Servers** and under the server on your profile page.
@@ -917,7 +922,7 @@ TrueCtrl now connects to your TrueNAS: add a server, sign in, and see exactly wh
 
 ### New
 
-- **Server setup** on first start: enter the address (like `192.168.1.9`, or `https://nas.example.com` behind a reverse proxy), an optional name, and how to sign in. TrueCtrl checks the address before sending anything secret, and gives a clear reason when something's wrong: unreachable, not a TrueNAS server, an older TrueNAS without the API TrueCtrl uses, a version older than 25.04, a rejected or expired API key, a wrong password or code, or an account that isn't allowed to sign in
+- **Server setup** on first start: enter the address (like `192.168.0.10`, or `https://nas.example.com` behind a reverse proxy), an optional name, and how to sign in. TrueCtrl checks the address before sending anything secret, and gives a clear reason when something's wrong: unreachable, not a TrueNAS server, an older TrueNAS without the API TrueCtrl uses, a version older than 25.04, a rejected or expired API key, a wrong password or code, or an account that isn't allowed to sign in
 - **Sign in with an API key** (recommended) for a TrueNAS user, or **with a username and password**, including the 6-digit two-factor code from your authenticator app
 - **Self-signed certificates**: the first time, TrueCtrl shows the certificate's SHA-256 fingerprint (with how to check it on TrueNAS) and asks you to trust it. From then on it only accepts that exact certificate from that server, and warns you clearly if it ever changes. There is no "trust all certificates" option
 - **What this sign-in can do**: after connecting, a list shows each kind of action (datasets, snapshots, scrubs, replication, cloud sync, shares, services, apps, alerts, updates, reboot and shutdown, shell) as allowed or not, with the TrueNAS role it needs. It's also on the account page

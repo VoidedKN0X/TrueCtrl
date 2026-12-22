@@ -40,9 +40,9 @@
     <string name="field_name">Name (optional)</string>
     <string name="field_name_hint">Standardmäßig der Hostname deines TrueNAS</string>
     <string name="field_address">Adresse</string>
-    <string name="field_address_hint">192.168.1.9 oder https://nas.example.com</string>
+    <string name="field_address_hint">192.168.0.10 oder https://nas.example.com</string>
     <string name="address_resolves">Verbindet mit %1$s</string>
-    <string name="address_invalid">Gib die Adresse deines TrueNAS ein, z. B. 192.168.1.9 oder https://nas.example.com</string>
+    <string name="address_invalid">Gib die Adresse deines TrueNAS ein, z. B. 192.168.0.10 oder https://nas.example.com</string>
     <string name="address_http_api_key">API-Schlüssel können nicht über HTTP verwendet werden: TrueNAS widerruft einen API-Schlüssel, sobald er über eine unverschlüsselte Verbindung benutzt wird. Wähle Passwort oder verwende https:// (oder lass das Schema weg).</string>
     <string name="address_http_warning">Nicht verschlüsselt (HTTP). Dein Passwort und alles, was TrueCtrl anzeigt, werden im Klartext gesendet. In Ordnung im Heimnetz oder über ein VPN, überall sonst riskant.</string>
     <string name="http_title">Unverschlüsselte Verbindung verwenden?</string>

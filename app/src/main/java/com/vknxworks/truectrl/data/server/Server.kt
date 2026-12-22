@@ -17,7 +17,7 @@ data class Server(
     val id: String,
     /** What the user calls it; defaults to the TrueNAS hostname. */
     val name: String,
-    /** Base address without a path, e.g. https://192.168.1.9 (or http://192.168.1.9 after the HTTP warning). */
+    /** Base address without a path, e.g. https://192.168.0.10 (or http://192.168.0.10 after the HTTP warning). */
     val url: String,
     val auth: AuthMethod,
     /** The TrueNAS user the API key belongs to, or the user that signs in with a password. */
@@ -61,7 +61,7 @@ data class ServerSecrets(
 object ServerAddress {
     /**
      * Turns what the user typed into a base URL. Without a scheme it's always HTTPS on the standard
-     * port ("192.168.1.9" → https://192.168.1.9); never a silent fallback to HTTP. Only an address
+     * port ("192.168.0.10" → https://192.168.0.10); never a silent fallback to HTTP. Only an address
      * the user typed with http:// is plain HTTP (port 80 unless one is typed). A typed port is kept.
      * Paths are dropped. Returns null for anything that isn't a usable http(s) address.
      */

@@ -4,6 +4,13 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.29.1 (2026-12-23)
+
+Seen on a Galaxy S9 with the code of this version, in English, with a stand-in for a TrueNAS server: the update from 0.29.0 with the sign-in kept and the PIN still working, also at the second start; the reset with both questions, after which nothing was left; and a reset that was cut off, finished at the next start. Not tried: push (so also not giving up the push address at ntfy), a phone with its own screen lock (you then confirm with that first), and the other languages on the phone.
+
+### Changed
+- **"Forgot PIN?" erases everything TrueCtrl keeps on the phone:** every server with its API key or password, the data kept on the phone, your ntfy server, topic and token, the push address and settings. Until now the ntfy server and topic and the push address stayed readable. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start. With push on, the push address is also given up at ntfy.
+
 ## v0.29.0 (2026-12-22)
 
 Checked on a phone before this release was published: changing the settings of an app, the versions to go back to, and the shortcuts, against a stand-in for TrueNAS; the pages in four languages, light and dark, with large text and in landscape. Going back to an older version was looked at up to the question, not carried out. Not checked against a real TrueNAS.

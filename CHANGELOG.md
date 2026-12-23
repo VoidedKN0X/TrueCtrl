@@ -21,8 +21,8 @@ Checked on a phone before this release was published: changing the settings of a
 - **App shortcuts:** hold the TrueCtrl icon for Alerts, Storage and Apps. With the app lock on, the lock comes first.
 
 ### Changed
-- **The blur behind the tab bar costs far less.** The bar now draws its own copy of what is behind it, only when that changes, instead of through a library that worked on every frame. It looks the same.
-- **The glow around the ring on the Overview** is drawn without a blur, for the same look with less work for the phone.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
+- **The glow around the ring on the Overview** is drawn without a blur now. It looks the same.
 - Rows with a switch show their icon in the same tile as the other rows.
 
 ## v0.28.0 (2026-12-22)

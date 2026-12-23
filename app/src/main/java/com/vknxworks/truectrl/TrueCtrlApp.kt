@@ -17,6 +17,7 @@ class TrueCtrlApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.finishReset()
         Notifier.createChannels(this)
         val c = container
         // The home-screen widgets and the Quick Settings tile were removed: delete the summary of each

@@ -23,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import com.vknxworks.truectrl.data.crypto.DataKeyStore
 import com.vknxworks.truectrl.data.crypto.KeystoreWrapper
 import com.vknxworks.truectrl.data.crypto.SealedCache
+import com.vknxworks.truectrl.data.lock.LockReset
 import com.vknxworks.truectrl.data.lock.LockVault
 import com.vknxworks.truectrl.data.notify.CheckStore
 import com.vknxworks.truectrl.data.notify.Notifier
@@ -120,24 +121,27 @@ class AppContainer(val context: Context) {
         vault.disable()
     }
 
-    /** "Forgot PIN?": the sealed sign-ins can't be read any more, so remove every server and start over. */
-    suspend fun forgetEverything() {
-        val ids = serverStore.servers.value.map { it.id }
-        for (id in ids) {
-            overview.forget(id)
-            storage.forget(id)
-            datasets.forget(id)
-            protection.forget(id)
-            sharing.forget(id)
-            CheckStore.forget(context, id)
-            com.vknxworks.truectrl.data.notify.DiskHealthStore.forget(context, id)
-            Notifier.cancelServer(context, id)
-        }
-        serverStore.removeAll()
-        AppLock.markUnlocked()
-        settings.update { it.copy(appLock = false) }
-        vault.disable()
-        sessions.setLocked(false)
+    /**
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
+     * that storage is touched.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
+     */
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        // The push address stops working before it's forgotten here.
+        vault.startReset(LockReset.ERASE)
+        runCatching { com.vknxworks.truectrl.data.notify.Push.unregister(context) }
+        val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("TrueCtrl erases everything") }
+        if (!ok) LockReset.tellFailed(context)
     }
 
     /** Locked: wipe the key from memory and close the connection. */

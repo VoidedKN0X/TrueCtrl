@@ -155,9 +155,10 @@ private fun MainScaffold() {
 
     // App shortcuts: go to the right page, on top of its own tab (once unlocked, so the lock isn't passed).
     val shortcut by Shortcuts.pending.collectAsStateWithLifecycle()
-    LaunchedEffect(shortcut, covered) {
+    LaunchedEffect(shortcut, covered, backStack != null) {
         val target = shortcut
-        if (target == null || covered) return@LaunchedEffect
+        // Not before the first page is there: until then there is nothing to go on from.
+        if (target == null || covered || backStack == null) return@LaunchedEffect
         Shortcuts.consumed()
         when (target) {
             Shortcuts.Target.ALERTS -> {

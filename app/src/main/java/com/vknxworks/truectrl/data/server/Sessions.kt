@@ -66,7 +66,7 @@ class Sessions(
         val connection = Connection(
             server = server,
             baseHttp = baseHttp,
-            secrets = { store.secrets(server.id) },
+            secrets = { store.secrets(server.id, wait = true) },
             scope = scope,
             // The live setting, not this copy: read-only mode changes without replacing the connection.
             readOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: true },
@@ -85,7 +85,7 @@ class Sessions(
     fun backgroundConnection(server: Server): Connection = Connection(
         server = server,
         baseHttp = baseHttp,
-        secrets = { store.secrets(server.id) },
+        secrets = { store.secrets(server.id, wait = true) },
         scope = scope,
         readOnly = { true },
     )
@@ -126,6 +126,7 @@ class Sessions(
         return !server.readOnly && caps.hasAllRoles(*roles)
     }
 
+    /** Throws when the sign-in can't be saved; nothing changed then. */
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.saveSecrets(saved.id, secrets)

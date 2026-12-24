@@ -110,11 +110,22 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.IO) { runCatching { startPrefs.edit().putBoolean(KEY_LOCK_OFF, false).commit() } }
         withContext(Dispatchers.Default) { vault.setUp(pin) }
         settings.update { it.copy(appLock = true) }
-        withContext(Dispatchers.IO) { serverStore.applySealing() }
+        // The PIN counts from here on; what fails now is done at the next unlock.
+        withContext(Dispatchers.IO) { runCatching { serverStore.applySealing() } }
         sessions.setLocked(false)
     }
 
-    /** Turns the app lock off (after the PIN was confirmed): sign-ins go back to Keystore-only encryption. */
+    /**
+     * The PIN chosen after resetting a lock whose key was lost. It takes the place of the old one in one step. Servers and
+     * settings stay; API keys and passwords sealed with the lost lock can't be opened any more, and TrueCtrl asks for them again.
+     */
+    suspend fun resetLostLock(pin: String) {
+        withContext(Dispatchers.Default) { vault.setUp(pin) }
+        // Locked while the PIN was being saved: the new PIN counts, and it is asked for now.
+        if (vault.isOpen) onUnlocked() else AppLock.lock()
+    }
+
+    /** Turns the app lock off (after the PIN was confirmed): sign-ins go back to Keystore-only encryption. Throws, still on, when they can't. */
     suspend fun disableLock() {
         withContext(Dispatchers.IO) { serverStore.applySealing(seal = false) }
         settings.update { it.copy(appLock = false) }
@@ -185,6 +196,8 @@ class AppContainer(val context: Context) {
 
     init {
         AppLock.onLocked = { onLocked() }
+        // Without the lock's seal nothing else moves the sign-ins to a new Keystore key, while the old one still works.
+        if (!vault.enabled) appScope.launch(Dispatchers.IO) { runCatching { serverStore.applySealing(false) } }
         // One live connection while the app is on screen; background checks run in NotifyWorker.
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {

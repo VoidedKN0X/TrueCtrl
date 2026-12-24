@@ -42,6 +42,12 @@ sealed class TnError(val detail: String? = null, cause: Throwable? = null) : IOE
     /** The account exists but may not sign in (disabled, no web UI access, or locked out). */
     class Denied(detail: String?) : TnError(detail)
 
+    /**
+     * The saved API key or password can't be opened on this phone (any more); nothing was sent. [busy]: the phone's
+     * secure storage didn't answer, so trying again can help.
+     */
+    class LoginLost(val busy: Boolean) : TnError(null)
+
     /** A password session with a one-time password ended; the user has to sign in again. */
     class NeedsSignIn : TnError(null)
 
@@ -78,7 +84,7 @@ sealed class TnError(val detail: String? = null, cause: Throwable? = null) : IOE
         get() = this is UntrustedCertificate || this is PinMismatch || this is NotTrueNas || this is RestOnly ||
             this is Unsupported || this is BadApiKey || this is KeyExpired || this is BadPassword ||
             this is BadOtp || this is Denied || this is NeedsSignIn || this is InsecureAddress ||
-            this is ApiKeyOverHttp || this is RedirectsToHttps
+            (this is LoginLost && !busy) || this is ApiKeyOverHttp || this is RedirectsToHttps
 
     companion object {
         /** Sorts a network-level failure from OkHttp. */

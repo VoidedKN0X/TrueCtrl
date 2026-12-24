@@ -49,7 +49,7 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
     val error = access.error ?: return
 
     val certificate = error is TnError.PinMismatch || error is TnError.UntrustedCertificate
-    val needsSetup = certificate || error is TnError.NeedsSignIn || error is TnError.BadApiKey ||
+    val needsSetup = certificate || error is TnError.NeedsSignIn || (error is TnError.LoginLost && !error.busy) || error is TnError.BadApiKey ||
         error is TnError.KeyExpired || error is TnError.BadPassword || error is TnError.Denied ||
         error is TnError.InsecureAddress || error is TnError.ApiKeyOverHttp || error is TnError.RedirectsToHttps
     Surface(

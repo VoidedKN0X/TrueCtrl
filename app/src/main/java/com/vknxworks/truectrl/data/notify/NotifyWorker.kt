@@ -68,6 +68,8 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val checker = Checker(applicationContext)
         val config = CheckConfig(notify, app.poolWarnPercent, manyServers = servers.size > 1)
         for (server in servers) {
+            // The phone's secure storage didn't answer: that says nothing about the server. Next time again.
+            if (c.serverStore.secrets(server.id, wait = true).busy) continue
             val prev = CheckStore.read(applicationContext, server.id)
             val connection = c.sessions.backgroundConnection(server)
             val outcome = runCatching { checker.check(server, connection, config, prev) }

@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.truectrl.R
 import com.vknxworks.truectrl.container
 import com.vknxworks.truectrl.data.api.TnError
+import com.vknxworks.truectrl.data.server.Secret
 import com.vknxworks.truectrl.data.notify.DiskHealthStore
 import com.vknxworks.truectrl.data.notify.DiskHealthWorker
 import com.vknxworks.truectrl.data.notify.Ntfy
@@ -75,9 +76,12 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
     // empty field can't wipe it.
     var token by remember { mutableStateOf("") }
     var tokenLoaded by remember { mutableStateOf(false) }
+    // There is a saved token, but it can't be opened now: an empty field doesn't mean there is none.
+    var tokenUnread by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        val saved = withContext(Dispatchers.IO) { runCatching { c.serverStore.ntfyToken() }.getOrDefault("") }
-        if (token.isEmpty()) token = saved
+        val saved = withContext(Dispatchers.IO) { c.serverStore.ntfyToken() }
+        if (token.isEmpty() && saved is Secret.Text) token = saved.value
+        tokenUnread = saved !is Secret.Text
         tokenLoaded = true
     }
     var busy by remember { mutableStateOf(false) }
@@ -194,8 +198,15 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                     busy = true
                     scope.launch {
                         try {
+                            if (target.token.isNotEmpty() || !tokenUnread) {
+                                val kept = withContext(Dispatchers.IO) { runCatching { c.serverStore.saveNtfyToken(target.token) }.isSuccess }
+                                if (!kept) {
+                                    Toast.makeText(context, context.getString(R.string.dh_ntfy_not_saved), Toast.LENGTH_LONG).show()
+                                    return@launch
+                                }
+                                tokenUnread = false
+                            }
                             c.notifySettings.update { it.copy(ntfyServer = target.server.toString().trimEnd('/'), ntfyTopic = target.topic) }
-                            withContext(Dispatchers.IO) { c.serverStore.saveNtfyToken(target.token) }
                             send(context, c.http, target)
                             Toast.makeText(context, context.getString(R.string.dh_ntfy_sent), Toast.LENGTH_SHORT).show()
                         } catch (e: TnError.UntrustedCertificate) {

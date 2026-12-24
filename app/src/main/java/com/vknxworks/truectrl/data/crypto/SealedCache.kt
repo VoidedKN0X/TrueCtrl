@@ -7,10 +7,10 @@ import java.io.File
  * the background checks keep), stored sealed ([SealedFile]) under the data key ([DataKeyStore]).
  *
  * - Reading takes both kinds: a sealed file and an ordinary one from before encryption.
- * - Writing seals when there is a data key and writes an ordinary file when there isn't (no working
- *   Keystore), exactly as before encryption.
+ * - Writing always seals. Without a data key nothing is saved: never an ordinary file instead.
  * - A sealed file that can't be opened (the key is gone, or the file is damaged) counts as "nothing saved":
- *   it's deleted and the app reads the data from the server again. That is only right because everything
+ *   it's deleted and the app reads the data from the server again. When the phone's secure storage only didn't
+ *   answer, the file stays. That is only right because everything
  *   kept here can be made again; never use this for something the user typed in.
  *
  * The data key is asked for outside the file lock, so deleting a file (which can happen on the main thread
@@ -31,15 +31,11 @@ class SealedCache(keySource: () -> DataKeyStore) {
             }
         } ?: return null
         if (!SealedFile.isSealed(bytes)) return String(bytes, Charsets.UTF_8)
-        val key = keys.get(create = false)
-        val plain = if (key == null) {
+        val key = keys.get() ?: return null
+        val plain = try {
+            SealedFile.open(key, bytes)
+        } catch (e: SealedDataException) {
             null
-        } else {
-            try {
-                SealedFile.open(key, bytes)
-            } catch (e: SealedDataException) {
-                null
-            }
         }
         if (plain == null) {
             // Can't be opened and can be made again: out of the way, so the next save starts clean.
@@ -50,13 +46,13 @@ class SealedCache(keySource: () -> DataKeyStore) {
     }
 
     /**
-     * Saves [text] in [file], sealed when there is a data key. Written to a temporary file first and then
+     * Saves [text] in [file], sealed; without a data key nothing is saved. Written to a temporary file first and then
      * moved in place, so a write that's cut short never leaves half a file. Throws when the file can't be written.
      */
     fun writeText(file: File, text: String) {
         val plain = text.toByteArray(Charsets.UTF_8)
-        val key = keys.get(create = true)
-        val bytes = (if (key != null) SealedFile.sealChecked(key, plain) else null) ?: plain
+        val key = keys.get() ?: return
+        val bytes = SealedFile.sealChecked(key, plain) ?: return
         synchronized(lock) {
             val tmp = File(file.parentFile, file.name + TMP)
             tmp.writeBytes(bytes)
@@ -108,7 +104,7 @@ class SealedCache(keySource: () -> DataKeyStore) {
                 if (!name.endsWith(".json") || !isOrdinary(file)) continue
                 if (!asked) {
                     asked = true
-                    key = keys.get(create = true)
+                    key = keys.get()
                 }
                 val k = key ?: return
                 synchronized(lock) {

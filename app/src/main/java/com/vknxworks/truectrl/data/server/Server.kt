@@ -52,6 +52,10 @@ data class ServerSecrets(
     val apiKey: String = "",
     /** Only kept for password sign-ins without a one-time password, so the app can reconnect. */
     val password: String = "",
+    /** There is a saved one, but it can't be opened on this phone now; both are empty. */
+    val unreadable: Boolean = false,
+    /** That is only because the phone's secure storage didn't answer, so it may open soon. */
+    val busy: Boolean = false,
 ) {
     /** Never the secrets themselves, so they can't end up in a log, an error or a crash report. */
     override fun toString(): String =

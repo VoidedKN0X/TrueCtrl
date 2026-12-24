@@ -148,6 +148,9 @@ class Connection(
     private suspend fun open(): RpcSocket {
         // TrueNAS revokes an API key that arrives over plain HTTP: refuse before anything is sent.
         if (server.isPlainHttp && server.auth == AuthMethod.API_KEY) throw TnError.ApiKeyOverHttp()
+        // Asked first: without a sign-in there is nothing to ask the server.
+        val sec = secrets()
+        if (sec.unreadable) throw TnError.LoginLost(sec.busy)
         val known = probed
         val newest = known ?: TnAuth.requireSupported(TnAuth.probe(http, server.url, allowHttp = server.httpAccepted))
         val s = RpcSocket(http, TnAuth.socketUrl(server.url, allowHttp = server.httpAccepted))
@@ -166,7 +169,6 @@ class Connection(
                 }
                 throw e
             }
-            val sec = secrets()
             val result = when (server.auth) {
                 AuthMethod.API_KEY -> TnAuth.loginApiKey(s, server.username, sec.apiKey)
                 AuthMethod.PASSWORD -> {

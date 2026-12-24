@@ -19,6 +19,7 @@ fun errorMessage(context: Context, e: Throwable, host: String): String {
         is TnError.BadPassword -> context.getString(R.string.error_bad_password)
         is TnError.BadOtp -> context.getString(R.string.error_bad_otp)
         is TnError.Denied -> context.getString(R.string.error_denied)
+        is TnError.LoginLost -> context.getString(if (e.busy) R.string.error_login_busy else R.string.error_login_lost, host)
         is TnError.NeedsSignIn -> context.getString(R.string.error_session_ended, host)
         is TnError.NotAuthenticated -> context.getString(R.string.error_session_ended, host)
         is TnError.Forbidden -> context.getString(R.string.error_forbidden)

@@ -14,6 +14,7 @@ import com.vknxworks.truectrl.R
 import com.vknxworks.truectrl.container
 import com.vknxworks.truectrl.data.api.TnJson
 import com.vknxworks.truectrl.data.overview.Severity
+import com.vknxworks.truectrl.data.server.Secret
 import com.vknxworks.truectrl.data.server.Server
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,8 +67,10 @@ class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val settings = c.notifySettings.current()
         if (!settings.diskHealth && !inputData.getBoolean(NotifyWorker.KEY_FORCE, false)) return Result.success()
         val servers = c.sessions.servers.value
-        val ntfy = if (settings.ntfyPost) Ntfy.target(settings.ntfyServer, settings.ntfyTopic, c.serverStore.ntfyToken(), settings.ntfyCertPin).first else null
+        val ntfy = if (settings.ntfyPost) Ntfy.target(settings.ntfyServer, settings.ntfyTopic, (c.serverStore.ntfyToken() as? Secret.Text)?.value.orEmpty(), settings.ntfyCertPin).first else null
         for (server in servers) {
+            // The phone's secure storage didn't answer: that says nothing about the server. Next time again.
+            if (c.serverStore.secrets(server.id, wait = true).busy) continue
             val prev = DiskHealthStore.read(applicationContext, server.id)
             val connection = c.sessions.backgroundConnection(server)
             val input = runCatching {

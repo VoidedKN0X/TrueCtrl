@@ -5,96 +5,84 @@ import java.security.SecureRandom
 
 /** Wraps and unwraps the data key with a key that never leaves the phone's secure hardware. */
 interface KeyWrapper {
+    /** With a new hardware key every time; one that is already there isn't touched. */
     fun wrap(plain: ByteArray): ByteArray
     fun unwrap(wrapped: ByteArray): ByteArray
+
+    /** Made by an earlier version, with a key that may stop working after a phone update. */
+    fun isOld(wrapped: ByteArray): Boolean
+
+    /** The secure hardware didn't answer just now, so trying again later can help. */
+    fun isBusy(error: Throwable): Boolean
+
+    /** Deletes the hardware keys that [keep] doesn't need. */
+    fun cleanUp(keep: ByteArray)
 }
 
 /**
- * The app's **data key**: 32 random bytes that encrypt the offline copies and the background checks' notes
- * at rest ([SealedFile], [SealedCache]). It is stored in `data.key` in the app's private folder, itself
- * encrypted ("wrapped") by an AES-256-GCM key in the Android Keystore ([KeystoreWrapper]), and kept in memory
- * while the app runs. It needs no fingerprint or PIN and has nothing to do with the app lock or with the key
- * that encrypts the saved sign-ins, so background checks keep working while the app is locked.
+ * The app's **data key**: 32 random bytes that encrypt the offline copies and the background checks' notes at rest ([SealedFile]). It is
+ * stored in `data.key` in the app's private folder, itself encrypted ("wrapped") by an AES-256-GCM key in the
+ * Android Keystore ([KeystoreWrapper]), and kept in memory while the app runs. Like the other Ctrl apps'
+ * Keystore keys it needs no fingerprint or PIN, so background checks keep working with the screen locked.
  *
- * Rules that keep data safe:
- * - an existing `data.key` is never overwritten or replaced by a new key: if it can't be unwrapped (the
- *   Keystore key is gone, for example on a phone restored from another one) there is simply no key, and
- *   the app says so instead of starting over;
- * - a new key is only handed out after its file was written in one step, read back and unwrapped again.
+ * - When the secure hardware doesn't answer, there is no key for now and nothing changes.
+ * - When it can't open the key any more (after a phone update, or on a phone restored from another one), a new data key
+ *   takes its place. **Only because what it encrypts can be fetched from the servers again**; for anything else the
+ *   old one would have to be kept.
+ * - A key made by an earlier version moves to a new hardware key while it still works.
+ * - A key file is replaced in one step, after the new one was opened again. The old hardware key goes last.
  */
-class DataKeyStore(dir: File, private val wrapper: KeyWrapper) {
+class DataKeyStore(dir: File, private val wrapper: KeyWrapper, private val pause: (Long) -> Unit = Thread::sleep) {
     private val file = File(dir, FILE)
     private val tmp = File(dir, "$FILE.tmp")
-    private val aside = File(dir, "$FILE.unreadable")
 
     private var cached: ByteArray? = null
-    /** Unwrapping or making the key failed in this run; not tried again until [reset]. */
-    private var failed = false
 
     /**
-     * The data key, or null when there is none to be had. With [create] a new key is made when no key file
-     * exists yet. Slow the first time (it asks the secure hardware): call it off the main thread.
+     * The data key, made when there is none, or null when there is none to be had right now. Slow the first time (it
+     * asks the secure hardware): call it off the main thread.
      */
     @Synchronized
-    fun get(create: Boolean): ByteArray? {
+    fun get(): ByteArray? {
         cached?.let { return it }
-        if (failed) return null
-        if (file.exists()) {
+        return try {
+            if (file.exists()) open(file.readBytes()) else replace(newKey())
+        } catch (e: Exception) {
+            null
+        }?.also { cached = it }
+    }
+
+    private fun open(wrapped: ByteArray): ByteArray? {
+        var error: Exception? = null
+        for (wait in RETRY_MS) {
+            if (wait > 0) pause(wait)
             val key = try {
-                wrapper.unwrap(file.readBytes()).takeIf { it.size == KEY_LEN }
-            } catch (e: Throwable) {
-                null
+                wrapper.unwrap(wrapped).also { check(it.size == KEY_LEN) }
+            } catch (e: Exception) {
+                error = e
+                continue
             }
-            if (key == null) failed = true else cached = key
+            if (wrapper.isOld(wrapped)) runCatching { replace(key) }
             return key
         }
-        if (!create) return null
-        var written = false
-        try {
-            val key = ByteArray(KEY_LEN).also(SecureRandom()::nextBytes)
-            SealedFile.writeAtomic(file, tmp, wrapper.wrap(key))
-            written = true
-            if (!wrapper.unwrap(file.readBytes()).contentEquals(key)) throw IllegalStateException("key check failed")
-            cached = key
-            return key
-        } catch (e: Throwable) {
-            // Nothing was encrypted with this key yet (it was never handed out), so its file can go.
-            failed = true
-            try {
-                if (written) file.delete()
-                tmp.delete()
-            } catch (ignored: Throwable) {
-            }
-            return null
-        }
+        return if (wrapper.isBusy(error!!)) null else replace(newKey())
     }
 
-    /** Forgets that the key couldn't be had, so the next [get] asks the secure hardware again. */
-    @Synchronized
-    fun reset() {
-        failed = false
-    }
+    private fun newKey() = ByteArray(KEY_LEN).also(SecureRandom()::nextBytes)
 
-    /**
-     * Gives up on a key that can't be unwrapped, so a new one is made at the next [get]. With [keep] the old
-     * key file is set aside as `data.key.unreadable` instead of deleted.
-     */
-    @Synchronized
-    fun discard(keep: Boolean) {
-        cached = null
-        failed = false
-        try {
-            if (keep && file.exists()) {
-                aside.delete()
-                file.renameTo(aside)
-            }
-            file.delete()
-        } catch (ignored: Throwable) {
-        }
+    /** Puts [key] in the file with a new hardware key, or throws and leaves everything as it was. */
+    private fun replace(key: ByteArray): ByteArray {
+        val wrapped = wrapper.wrap(key)
+        check(wrapper.unwrap(wrapped).contentEquals(key)) { "key check failed" }
+        SealedFile.writeAtomic(file, tmp, wrapped)
+        check(file.readBytes().contentEquals(wrapped)) { "key file check failed" }
+        runCatching { wrapper.cleanUp(wrapped) }
+        return key
     }
 
     companion object {
         const val FILE = "data.key"
         private const val KEY_LEN = 32
+        private val RETRY_MS = longArrayOf(0, 150, 600)
     }
 }

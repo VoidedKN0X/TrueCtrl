@@ -3,6 +3,7 @@ package com.vknxworks.truectrl.data.notify
 import com.vknxworks.truectrl.data.api.TnError
 import com.vknxworks.truectrl.data.api.httpFor
 import com.vknxworks.truectrl.data.overview.Severity
+import com.vknxworks.truectrl.data.server.Secret
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
@@ -29,7 +30,7 @@ data class NtfyTarget(
 )
 
 /** Why a target can't be used, for the settings screen. */
-enum class NtfyProblem { NO_SERVER, BAD_SERVER, NO_TOPIC, BAD_TOPIC, TOKEN_OVER_HTTP }
+enum class NtfyProblem { NO_SERVER, BAD_SERVER, NO_TOPIC, BAD_TOPIC, TOKEN_OVER_HTTP, TOKEN_UNREAD }
 
 /** The ntfy server answered with an error (401/403: the token or the topic's access rules). */
 class NtfyHttpException(val code: Int) : IOException("HTTP $code")
@@ -60,6 +61,13 @@ object Ntfy {
         if (!url.isHttps && token.isNotBlank()) return null to NtfyProblem.TOKEN_OVER_HTTP
         return NtfyTarget(url, t, token.trim(), certPin) to null
     }
+
+    /**
+     * The same with the [saved] token. One that is there but can't be opened now is not the same as none: without it a
+     * message could end up on a topic anyone can read, so then there is no target at all.
+     */
+    fun target(server: String, topic: String, saved: Secret, certPin: String): Pair<NtfyTarget?, NtfyProblem?> =
+        if (saved is Secret.Text) target(server, topic, saved.value, certPin) else null to NtfyProblem.TOKEN_UNREAD
 
     /** ntfy priority (1–5) for a severity. */
     fun priority(s: Severity): Int = when (s) {

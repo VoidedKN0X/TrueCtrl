@@ -159,11 +159,15 @@ fun SetupScreen(editId: String? = null, onDone: () -> Unit, onCancel: (() -> Uni
 
     fun pinFor(url: HttpUrl): String = if (pinnedHost.equals(url.host, ignoreCase = true)) pin else ""
 
-    /** The API key to sign in with: the one typed, or the saved one when the field was left empty. */
+    /** The API key to sign in with: the one typed, or the saved one when the field was left empty. Throws when that can't be opened now. */
     suspend fun keyToUse(): String {
         val typed = apiKey.trim()
         if (typed.isNotEmpty()) return typed
-        return if (keptKey && editId != null) withContext(Dispatchers.IO) { c.serverStore.secrets(editId).apiKey } else ""
+        if (!keptKey || editId == null) return ""
+        val saved = withContext(Dispatchers.IO) { c.serverStore.secrets(editId, wait = true) }
+        // An empty key would be sent, and then saved over the one that can't be opened.
+        if (saved.unreadable) throw TnError.LoginLost(saved.busy)
+        return saved.apiKey.ifEmpty { throw TnError.NeedsSignIn() }
     }
 
     /** Reads roles, version and system info on the signed-in [socket], then shows the result. */

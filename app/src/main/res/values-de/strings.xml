@@ -1106,6 +1106,9 @@
     <string name="dh_ntfy_token">Zugriffstoken (optional)</string>
     <string name="dh_ntfy_bad_server">Das ist keine gültige Serveradresse. Verwende nur die Adresse des ntfy-Servers, z. B. https://ntfy.example.com.</string>
     <string name="dh_ntfy_bad_topic">Topics dürfen nur Buchstaben, Zahlen, - und _ enthalten, bis zu 64 Zeichen.</string>
+    <string name="dh_ntfy_token_unread">Das gespeicherte Zugriffstoken kann gerade nicht geöffnet werden, deshalb wird nichts an ntfy gesendet; dieses Telefon benachrichtigt dich weiterhin. Gib das Token erneut ein oder tippe auf Kein Zugriffstoken, wenn das Thema keines hat.</string>
+    <string name="dh_ntfy_token_none">Kein Zugriffstoken</string>
+    <string name="dh_ntfy_token_none_sub">Vergisst das gespeicherte Token; Warnungen werden dann ohne Token gesendet</string>
     <string name="dh_ntfy_token_http">Ein Zugriffstoken wird nur über HTTPS gesendet. Verwende https:// oder lass das Token leer.</string>
     <string name="dh_ntfy_http_note">Einfaches HTTP: Die Warnungen gehen unverschlüsselt durchs Netzwerk. Nur im eigenen Netzwerk oder VPN verwenden.</string>
     <string name="dh_ntfy_cert_pinned">Vertrauenswürdiges Zertifikat</string>

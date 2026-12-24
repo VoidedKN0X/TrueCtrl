@@ -170,7 +170,11 @@ class Connection(
                 throw e
             }
             val result = when (server.auth) {
-                AuthMethod.API_KEY -> TnAuth.loginApiKey(s, server.username, sec.apiKey)
+                AuthMethod.API_KEY -> {
+                    // Sealed by the app lock: never a try with an empty key.
+                    if (sec.apiKey.isEmpty()) throw TnError.NeedsSignIn()
+                    TnAuth.loginApiKey(s, server.username, sec.apiKey)
+                }
                 AuthMethod.PASSWORD -> {
                     if (server.usesOtp || sec.password.isEmpty()) throw TnError.NeedsSignIn()
                     TnAuth.loginPassword(s, server.username, sec.password)

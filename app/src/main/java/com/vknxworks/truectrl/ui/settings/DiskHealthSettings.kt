@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.KeyOff
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material.icons.outlined.Storage
@@ -165,6 +166,9 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
+                if (tokenUnread && token.isBlank()) {
+                    Text(stringResource(R.string.dh_ntfy_token_unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                }
                 val message = when (problem) {
                     NtfyProblem.BAD_SERVER -> stringResource(R.string.dh_ntfy_bad_server)
                     NtfyProblem.BAD_TOPIC -> stringResource(R.string.dh_ntfy_bad_topic)
@@ -174,6 +178,20 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                 if (message != null) {
                     Text(message, style = MaterialTheme.typography.bodySmall, color = if (problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 }
+            }
+            if (tokenUnread && token.isBlank()) {
+                GroupRow(
+                    stringResource(R.string.dh_ntfy_token_none),
+                    stringResource(R.string.dh_ntfy_token_none_sub),
+                    icon = Icons.Outlined.KeyOff,
+                    onClick = {
+                        scope.launch {
+                            val gone = withContext(Dispatchers.IO) { runCatching { c.serverStore.saveNtfyToken("") }.isSuccess }
+                            if (gone) tokenUnread = false
+                            else Toast.makeText(context, context.getString(R.string.dh_ntfy_not_saved), Toast.LENGTH_LONG).show()
+                        }
+                    },
+                )
             }
             if (settings.ntfyCertPin.isNotBlank()) {
                 GroupRow(
@@ -190,6 +208,11 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                 icon = Icons.Outlined.Dns,
                 onClick = onClick@{
                     if (busy || !tokenLoaded) return@onClick
+                    // Without the token that is saved, a message could go to a topic anyone can read.
+                    if (tokenUnread && token.isBlank()) {
+                        Toast.makeText(context, context.getString(R.string.dh_ntfy_token_unread), Toast.LENGTH_LONG).show()
+                        return@onClick
+                    }
                     val (target, p) = Ntfy.target(server, topic, token, settings.ntfyCertPin)
                     if (target == null) {
                         Toast.makeText(context, context.getString(if (p == NtfyProblem.NO_SERVER || p == NtfyProblem.NO_TOPIC) R.string.dh_ntfy_missing else R.string.dh_ntfy_fix), Toast.LENGTH_LONG).show()
@@ -198,14 +221,12 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                     busy = true
                     scope.launch {
                         try {
-                            if (target.token.isNotEmpty() || !tokenUnread) {
-                                val kept = withContext(Dispatchers.IO) { runCatching { c.serverStore.saveNtfyToken(target.token) }.isSuccess }
-                                if (!kept) {
-                                    Toast.makeText(context, context.getString(R.string.dh_ntfy_not_saved), Toast.LENGTH_LONG).show()
-                                    return@launch
-                                }
-                                tokenUnread = false
+                            val kept = withContext(Dispatchers.IO) { runCatching { c.serverStore.saveNtfyToken(target.token) }.isSuccess }
+                            if (!kept) {
+                                Toast.makeText(context, context.getString(R.string.dh_ntfy_not_saved), Toast.LENGTH_LONG).show()
+                                return@launch
                             }
+                            tokenUnread = false
                             c.notifySettings.update { it.copy(ntfyServer = target.server.toString().trimEnd('/'), ntfyTopic = target.topic) }
                             send(context, c.http, target)
                             Toast.makeText(context, context.getString(R.string.dh_ntfy_sent), Toast.LENGTH_SHORT).show()

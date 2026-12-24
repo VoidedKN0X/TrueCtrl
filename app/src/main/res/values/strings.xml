@@ -1184,6 +1184,9 @@
     <string name="dh_ntfy_token">Access token (optional)</string>
     <string name="dh_ntfy_bad_server">That isn\'t a valid server address. Use the ntfy server\'s address only, like https://ntfy.example.com.</string>
     <string name="dh_ntfy_bad_topic">Topics can only use letters, numbers, - and _, up to 64 characters.</string>
+    <string name="dh_ntfy_token_unread">The saved access token can\'t be opened right now, so nothing is posted to ntfy; this phone still notifies you. Type the token again, or tap No access token if the topic has none.</string>
+    <string name="dh_ntfy_token_none">No access token</string>
+    <string name="dh_ntfy_token_none_sub">Forgets the saved token; warnings are then posted without one</string>
     <string name="dh_ntfy_token_http">An access token is only sent over HTTPS. Use https://, or leave the token empty.</string>
     <string name="dh_ntfy_http_note">Plain HTTP: the warnings cross the network unencrypted. Only use it on your own network or VPN.</string>
     <string name="dh_ntfy_cert_pinned">Trusted certificate</string>

@@ -6,6 +6,7 @@ import com.vknxworks.truectrl.data.api.get
 import com.vknxworks.truectrl.data.api.long
 import com.vknxworks.truectrl.data.api.str
 import com.vknxworks.truectrl.data.overview.Severity
+import com.vknxworks.truectrl.data.server.Secret
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okio.Buffer
@@ -34,6 +35,20 @@ class NtfyTest {
         assertEquals("AB:CD", ok.certPin)
         // Plain HTTP without a token is allowed (the settings screen warns).
         assertNull(Ntfy.target("http://192.168.0.5:8080", "nas", "", "").second)
+    }
+
+    @Test
+    fun aSavedTokenThatCantBeOpenedIsNotNoToken() {
+        // Plain HTTP too: without the token the rule about tokens over HTTP wouldn't stop it either.
+        for (server in listOf("https://ntfy.example.com", "http://192.168.0.5:8080")) {
+            for (saved in listOf(Secret.Unreadable(busy = true), Secret.Unreadable(busy = false), Secret.Locked)) {
+                assertEquals(null to NtfyProblem.TOKEN_UNREAD, Ntfy.target(server, "nas", saved, ""))
+            }
+        }
+        // None saved at all: posted without one, as before.
+        assertEquals("", Ntfy.target("https://ntfy.example.com", "nas", Secret.Text(""), "").first!!.token)
+        assertEquals("tk_abc", Ntfy.target("https://ntfy.example.com", "nas", Secret.Text("tk_abc"), "").first!!.token)
+        assertEquals(NtfyProblem.TOKEN_OVER_HTTP, Ntfy.target("http://192.168.0.5:8080", "nas", Secret.Text("tk_abc"), "").second)
     }
 
     @Test

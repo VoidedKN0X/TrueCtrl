@@ -1064,6 +1064,9 @@
     <string name="dh_ntfy_token">Toegangstoken (optioneel)</string>
     <string name="dh_ntfy_bad_server">Dat is geen geldig serveradres. Gebruik alleen het adres van de ntfy-server, zoals https://ntfy.example.com.</string>
     <string name="dh_ntfy_bad_topic">Topics mogen alleen letters, cijfers, - en _ bevatten, hoogstens 64 tekens.</string>
+    <string name="dh_ntfy_token_unread">Het bewaarde toegangstoken kan nu niet worden geopend, dus er wordt niets naar ntfy gestuurd; deze telefoon geeft nog wel meldingen. Typ het token opnieuw, of tik op Geen toegangstoken als het onderwerp er geen heeft.</string>
+    <string name="dh_ntfy_token_none">Geen toegangstoken</string>
+    <string name="dh_ntfy_token_none_sub">Vergeet het bewaarde token; waarschuwingen worden dan zonder token verstuurd</string>
     <string name="dh_ntfy_token_http">Een toegangstoken wordt alleen over HTTPS verstuurd. Gebruik https://, of laat het token leeg.</string>
     <string name="dh_ntfy_http_note">Gewoon HTTP: de waarschuwingen gaan onversleuteld over het netwerk. Gebruik het alleen op je eigen netwerk of VPN.</string>
     <string name="dh_ntfy_cert_pinned">Vertrouwd certificaat</string>

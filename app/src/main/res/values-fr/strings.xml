@@ -1106,6 +1106,9 @@
     <string name="dh_ntfy_token">Jeton d’accès (facultatif)</string>
     <string name="dh_ntfy_bad_server">Ce n’est pas une adresse de serveur valide. Utilisez uniquement l’adresse du serveur ntfy, par ex. https://ntfy.example.com.</string>
     <string name="dh_ntfy_bad_topic">Les sujets ne peuvent contenir que des lettres, des chiffres, - et _, jusqu’à 64 caractères.</string>
+    <string name="dh_ntfy_token_unread">Le jeton d\'accès enregistré ne peut pas être ouvert pour le moment, rien n\'est donc envoyé à ntfy ; ce téléphone vous avertit toujours. Saisissez de nouveau le jeton, ou touchez Aucun jeton d\'accès si le sujet n\'en a pas.</string>
+    <string name="dh_ntfy_token_none">Aucun jeton d\'accès</string>
+    <string name="dh_ntfy_token_none_sub">Oublie le jeton enregistré ; les avertissements sont alors envoyés sans jeton</string>
     <string name="dh_ntfy_token_http">Un jeton d’accès n’est envoyé qu’en HTTPS. Utilisez https://, ou laissez le jeton vide.</string>
     <string name="dh_ntfy_http_note">Simple HTTP : les avertissements traversent le réseau sans chiffrement. Ne l’utilisez que sur votre propre réseau ou VPN.</string>
     <string name="dh_ntfy_cert_pinned">Certificat de confiance</string>

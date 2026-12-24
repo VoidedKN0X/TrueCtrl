@@ -11,6 +11,7 @@ Checked before this release was published, on a Samsung Galaxy S9 with a made-up
 ### Fixed
 - **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. TrueCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your servers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
 - **A saved API key or password that can't be opened is never thrown away.** It stays exactly as it was saved until you sign in again, and nothing is sent to TrueNAS without it. The same goes for the ntfy token of the disk checks: while it can't be opened, new disk warnings aren't posted to ntfy (and not posted later either), but this phone still notifies you. The settings page says so, and lets you type the token again or say that there is none.
+- Changing a server can no longer save an empty API key over one that can't be opened, or send it (not tried on a phone).
 - Turning the phone no longer empties what you were typing on a page.
 - A shortcut from the home screen waits until TrueCtrl's first page is there.
 

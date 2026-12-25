@@ -4,6 +4,19 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.29.3 (2026-12-25)
+
+### Fixed
+- **Servers and settings that can't be read no longer look like none.** Android reads a damaged file as an empty one, so TrueCtrl could show its first page, and a server you then added took the place of the others. Now your servers are kept in two places with a checksum. If one is damaged, the other counts. If both are, or the settings can't be read, TrueCtrl says so, writes nothing and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks wait instead of being cancelled.
+- **What can't be saved is said.** With full storage, a new server, "Read-only mode" or another setting seemed saved and was gone after a restart. TrueCtrl now says that it wasn't saved, and everything stays as it was. A server and its sign-in are saved together or not at all.
+- Settings aren't exported while yours can't be read; the file would have held the standard ones.
+- Replacing a saved file never deletes the old one first.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and TrueCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so TrueCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+- When you remove your last server, damaged files that were put aside are deleted too: a sign-in can be in them.
+
 ## v0.29.2 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up TrueNAS server. A build like the released one, updated from 0.29.1 with the app lock on: the PIN and the login were kept, also after a restart, and a wrong PIN was refused; turned on its side and back, a page kept what was typed on it; the Storage shortcut opened its page after the PIN. A test build with made-up failures of the secure keys and a made-up fingerprint: with the PIN's key failing, nothing on the phone changed, and the PIN worked again once the key did; the fingerprint opened the lock and a new PIN was chosen; with the fingerprint failing too, the reset kept the server, and TrueCtrl asked to sign in again, which then worked; until then nothing went to the server; the old PIN was refused and the new one opened the app after a restart. With the secure storage only not answering, the sign-in stayed as it was, TrueCtrl said so, and it signed in by itself once the storage answered again. Not tried with TrueCtrl: typing the PIN while the secure storage only doesn't answer, a phone that really lost its key, a real fingerprint, the reset with a real screen lock, a real TrueNAS server, signing in with a password instead of an API key, the ntfy token with the secure storage failing (that part was checked with a unit test only), and the new pages in Dutch, German and French.

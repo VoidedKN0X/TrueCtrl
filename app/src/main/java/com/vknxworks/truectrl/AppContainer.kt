@@ -125,11 +125,12 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
         settings.update { it.copy(appLock = true) }
         // The PIN counts from here on; what fails now is done at the next unlock.
-        withContext(Dispatchers.IO) { runCatching { sealAsWanted() } }
+        if (notifySettings.real.value) withContext(Dispatchers.IO) { runCatching { serverStore.applySealing() } }
+        else appScope.launch { runCatching { sealAsWanted() } }
         sessions.setLocked(false)
     }
 
-    /** Whether background checks sign in while TrueCtrl is locked is in the settings: without those the sign-ins stay as they are. */
+    /** Whether background checks sign in while TrueCtrl is locked is in the settings: without those the sign-ins stay as they are. May wait for ever. */
     private suspend fun sealAsWanted() {
         notifySettings.real.first { it }
         serverStore.applySealing()

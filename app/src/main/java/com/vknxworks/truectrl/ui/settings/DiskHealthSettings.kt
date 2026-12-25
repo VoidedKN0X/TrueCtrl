@@ -227,7 +227,8 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                                 return@launch
                             }
                             tokenUnread = false
-                            c.notifySettings.update { it.copy(ntfyServer = target.server.toString().trimEnd('/'), ntfyTopic = target.topic) }
+                            // Not saved: that was said, so no "sent" on top of it.
+                            if (!c.notifySettings.update { it.copy(ntfyServer = target.server.toString().trimEnd('/'), ntfyTopic = target.topic) }) return@launch
                             send(context, c.http, target)
                             Toast.makeText(context, context.getString(R.string.dh_ntfy_sent), Toast.LENGTH_SHORT).show()
                         } catch (e: TnError.UntrustedCertificate) {

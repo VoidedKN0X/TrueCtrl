@@ -123,6 +123,18 @@ class ServerStoreTest {
         assertEquals("old:t1", map["secret_a_api_key"])
     }
 
+    /** The settings file is made from [ServerStore.readable]: a damaged list is not "no servers". */
+    @Test fun onlyAListThatWasReadIsExported() {
+        assertEquals(listOf("a"), store().readable?.map { it.id })
+        map["servers"] = "x$list"
+        val s = store()
+        assertEquals(null, s.readable)
+        s.save(Server(id = "b", name = "New", url = "https://other.example.org", auth = AuthMethod.API_KEY, username = "alice"))
+        assertEquals(listOf("b"), s.readable?.map { it.id })
+        map.clear()
+        assertEquals(emptyList<Server>(), store().readable)
+    }
+
     /** With full storage: all of it or nothing, and it is said. */
     @Test fun whatCannotBeSavedChangesNothing() {
         val s = ServerStore(FakePrefs(map) { false }, box, lock) { seal }

@@ -59,10 +59,11 @@ fun SettingsFileGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         c.appScope.launch {
             val ok = runCatching {
-                // The standard settings aren't yours: nothing is exported while yours can't be read.
+                // The standard settings and "no servers" aren't yours: nothing is exported while yours can't be read.
                 val mine = checkNotNull(c.notifySettings.currentOrNull())
+                val servers = checkNotNull(c.serverStore.readable)
                 val text = SettingsBackups.export(
-                    c.settings.stored.first(), mine, c.serverStore.servers.value,
+                    c.settings.stored.first(), mine, servers,
                     BuildConfig.VERSION_NAME, Instant.now().toString(),
                 )
                 withContext(Dispatchers.IO) {

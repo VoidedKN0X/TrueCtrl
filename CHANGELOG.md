@@ -7,9 +7,9 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ## v0.29.3 (2026-12-25)
 
 ### Fixed
-- **Servers and settings that can't be read no longer look like none.** Android reads a damaged file as an empty one, so TrueCtrl could show its first page, and a server you then added took the place of the others. Now your servers are kept in two places with a checksum. If one is damaged, the other counts. If both are, or the settings can't be read, TrueCtrl says so, writes nothing and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks wait instead of being cancelled.
+- **Servers and settings that can't be read no longer look like none.** Android reads a damaged file as an empty one, so TrueCtrl could show its first page, and a server you then added took the place of the others. Now your servers are kept in two places with a checksum. If one is damaged, the other counts. If both are, or the settings can't be read, TrueCtrl says so, writes nothing and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and the background checks wait instead of being cancelled. Notifications that TrueNAS pushes while the settings can't be read are not shown, and not later either.
 - **What can't be saved is said.** With full storage, a new server, "Read-only mode" or another setting seemed saved and was gone after a restart. TrueCtrl now says that it wasn't saved, and everything stays as it was. A server and its sign-in are saved together or not at all.
-- Settings aren't exported while yours can't be read; the file would have held the standard ones.
+- The settings file isn't saved while your settings or servers can't be read. It would have held the standard settings or no servers.
 - Replacing a saved file never deletes the old one first.
 
 ### Security

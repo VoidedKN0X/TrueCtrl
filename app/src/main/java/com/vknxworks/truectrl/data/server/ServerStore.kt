@@ -86,6 +86,9 @@ class ServerStore(
     /** There is a saved list of servers, but it can't be read. It is put aside, never written over. */
     val damaged: Boolean get() = damagedList
 
+    /** The saved servers; null when they can't be read, which is not the same as none. For whoever writes them down elsewhere. */
+    val readable: List<Server>? get() = _servers.value.takeUnless { damaged || unreadable }
+
     private fun load(): List<Server> = try {
         sp.getString(KEY_SERVERS, null)?.let { json.decodeFromString(listSerializer, it) } ?: emptyList()
     } catch (_: Exception) {

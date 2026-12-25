@@ -1093,6 +1093,7 @@
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>
@@ -1529,4 +1530,14 @@
     <string name="app_rollback_data">Also put its data back</string>
     <string name="app_rollback_data_sub">Storage TrueNAS made for the app (ix-volumes) returns to the snapshot of that version: everything saved since then is lost. Your own folders are never changed.</string>
     <string name="app_rolled_back">%1$s is back on %2$s</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">What TrueCtrl saved on this phone (its settings, your servers or their sign-ins) is damaged or empty. Nothing was changed. Until it can be read, everything that hides something is turned on, nothing is checked in the background, and changes aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over?</string>
+    <string name="settings_unreadable_sure_body">What is damaged has to be set up again. That can include your servers, their sign-ins and options such as \"Hide in screenshots\" and notifications. The damaged file is kept; one with servers is deleted when you remove your last server, and \"Forgot PIN?\" deletes everything.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
+    <string name="save_failed_storage">This couldn\'t be saved. Check whether the phone\'s storage is full.</string>
 </resources>

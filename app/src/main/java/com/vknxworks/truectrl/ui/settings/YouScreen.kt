@@ -149,7 +149,7 @@ fun YouScreen() {
                         stringResource(R.string.read_only_mode_subtitle),
                         checked = server.readOnly,
                         icon = Icons.Outlined.Visibility,
-                    ) { c.sessions.setReadOnly(server.id, it) }
+                    ) { on -> c.orSay { c.sessions.setReadOnly(server.id, on) } }
                 }
                 access.capabilities?.let { AccessSummary(it) }
             }

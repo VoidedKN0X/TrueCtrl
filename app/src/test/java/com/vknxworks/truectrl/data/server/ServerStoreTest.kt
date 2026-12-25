@@ -122,9 +122,47 @@ class ServerStoreTest {
         assertEquals("x$list", map.entries.single { it.key.startsWith("servers_unreadable_") }.value)
         assertEquals("old:t1", map["secret_a_api_key"])
     }
+
+    /** With full storage: all of it or nothing, and it is said. */
+    @Test fun whatCannotBeSavedChangesNothing() {
+        val s = ServerStore(FakePrefs(map) { false }, box, lock) { seal }
+        val before = map.toMap()
+        val other = Server(id = "b", name = "New", url = "https://other.example.org", auth = AuthMethod.API_KEY, username = "alice")
+        assertThrows(NotSavedException::class.java) { s.add(other, ServerSecrets("t2")) }
+        assertThrows(NotSavedException::class.java) { s.save(other) }
+        assertThrows(NotSavedException::class.java) { s.update("a") { it.copy(name = "Else") } }
+        assertThrows(NotSavedException::class.java) { s.setActive("b") }
+        assertThrows(NotSavedException::class.java) { s.remove("a") }
+        assertEquals(before, map)
+        assertEquals("Home", s.servers.value.single().name)
+        assertEquals("a", s.activeId.value)
+    }
+
+    @Test fun aNewServerAndItsSignInAreSavedTogether() {
+        val s = store()
+        s.add(Server(id = "b", name = "New", url = "https://other.example.org", auth = AuthMethod.API_KEY, username = "alice"), ServerSecrets("t2"))
+        assertEquals("b", s.activeId.value)
+        assertEquals("t2", s.secrets("b").apiKey)
+        assertEquals(listOf("a", "b"), store().servers.value.map { it.id })
+        s.remove("b")
+        assertEquals("a", s.activeId.value)
+        assertFalse("secret_b_api_key" in map)
+    }
+
+    @Test fun withTheLastServerADamagedListGoesToo() {
+        map["servers"] = "x$list"
+        val s = store()
+        val b = Server(id = "b", name = "New", url = "https://other.example.org", auth = AuthMethod.API_KEY, username = "alice")
+        s.add(b, ServerSecrets("t2"))
+        s.add(b.copy(id = "c"), ServerSecrets("t3"))
+        s.remove("b")
+        assertTrue(map.keys.any { it.startsWith("servers_unreadable_") })
+        s.remove("c")
+        assertFalse(map.keys.any { it.startsWith("servers_unreadable_") })
+    }
 }
 
-private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPreferences {
+private class FakePrefs(private val map: MutableMap<String, Any?>, private val saves: () -> Boolean = { true }) : SharedPreferences {
     override fun getAll() = map.toMap()
     override fun getString(k: String, d: String?) = map[k] as String? ?: d
     @Suppress("UNCHECKED_CAST")
@@ -147,7 +185,7 @@ private class FakePrefs(private val map: MutableMap<String, Any?>) : SharedPrefe
         override fun putBoolean(k: String, v: Boolean) = put(k, v)
         override fun remove(k: String) = apply { next.remove(k) }
         override fun clear() = apply { next.clear() }
-        override fun commit(): Boolean { map.clear(); map.putAll(next); return true }
+        override fun commit(): Boolean { if (!saves()) return false; map.clear(); map.putAll(next); return true }
         override fun apply() { commit() }
     }
 }

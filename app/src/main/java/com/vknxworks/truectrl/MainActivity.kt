@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl
 
+import com.vknxworks.truectrl.ui.components.SettingsNotice
 import com.vknxworks.truectrl.ui.components.OverlayShield
 import android.graphics.Color
 import android.content.Intent
@@ -68,7 +69,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose { }
             }
-            val stored by c.settings.stored.collectAsState(initial = null)
+            val stored by c.settings.shown.collectAsState(initial = null)
             // Until the settings are read, trust the synchronous read made at start-up.
             val lockSetting = stored?.appLock ?: c.lockAtStart
             val covered = lockCovering(lockSetting, c.vault)
@@ -84,7 +85,14 @@ class MainActivity : ComponentActivity() {
                     // The app stays underneath (so nothing you typed is lost), hidden from TalkBack too.
                     // Dialogs, sheets and the shell under the lock stay hidden (they'd be drawn above it otherwise).
                     Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) {
-                        CompositionLocalProvider(LocalUnderLock provides covered) { AppRoot() }
+                        CompositionLocalProvider(LocalUnderLock provides covered) {
+                            AppRoot()
+                            // Only while the app is unlocked. What can't be read of the servers comes first: opening again settles both.
+                            if (!covered) {
+                                if (c.serverStore.unreadable) SettingsNotice({}, c.serverStore::tryAgain) { c.serverStore.startOver() }
+                                else SettingsNotice(c.settings.safe)
+                            }
+                        }
                     }
                     AppLockOverlay(lockSetting)
                 }

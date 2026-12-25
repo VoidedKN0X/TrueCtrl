@@ -60,7 +60,9 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        val notify = c.notifySettings.current()
+        // What can't be read says nothing about what you chose or have: later again.
+        if (c.serverStore.unreadable) return Result.retry()
+        val notify = c.notifySettings.currentOrNull() ?: return Result.retry()
         if (!notify.polling && !inputData.getBoolean(KEY_FORCE, false)) return Result.success()
         // The stored settings, not the StateFlow: on a cold start (the app not open) it still holds the defaults.
         val app = c.settings.stored.first()

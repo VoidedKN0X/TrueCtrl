@@ -85,14 +85,14 @@ fun ServersScreen() {
                         },
                     )
                     if (!isActive) {
-                        GroupRow(stringResource(R.string.switch_to), icon = Icons.Outlined.SwapHoriz, onClick = { c.sessions.switchTo(server.id) })
+                        GroupRow(stringResource(R.string.switch_to), icon = Icons.Outlined.SwapHoriz, onClick = { c.orSay { c.sessions.switchTo(server.id) } })
                     }
                     GroupSwitch(
                         stringResource(R.string.read_only_mode),
                         stringResource(R.string.read_only_mode_subtitle),
                         checked = server.readOnly,
                         icon = Icons.Outlined.Visibility,
-                    ) { c.sessions.setReadOnly(server.id, it) }
+                    ) { on -> c.orSay { c.sessions.setReadOnly(server.id, on) } }
                     GroupRow(stringResource(R.string.edit_server), icon = Icons.Outlined.Edit, showChevron = true, onClick = { nav.navigate(EditServerRoute(server.id)) })
                     GroupRow(
                         stringResource(R.string.remove_server),
@@ -117,7 +117,8 @@ fun ServersScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     removing = null
-                    c.sessions.remove(server.id)
+                    // Not removed: nothing of it goes, and you can do it again.
+                    if (!c.orSay { c.sessions.remove(server.id) }) return@TextButton
                     c.overview.forget(server.id)
                     c.storage.forget(server.id)
                     c.datasets.forget(server.id)

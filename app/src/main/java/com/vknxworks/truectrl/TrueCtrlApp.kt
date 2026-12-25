@@ -34,6 +34,8 @@ class TrueCtrlApp : Application() {
             com.vknxworks.truectrl.data.notify.DiskHealthWorker.schedule(this@TrueCtrlApp, first)
             Push.load(this@TrueCtrlApp, first.push)
             c.notifySettings.settings.drop(1).distinctUntilChanged().collect { s ->
+                // Not the ones that only count while yours can't be read.
+                if (!c.notifySettings.real.value) return@collect
                 NotifyWorker.schedule(this@TrueCtrlApp, s)
                 com.vknxworks.truectrl.data.notify.DiskHealthWorker.schedule(this@TrueCtrlApp, s)
                 if (!s.push && Push.status.value !is PushStatus.Off) Push.unregister(this@TrueCtrlApp)

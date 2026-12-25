@@ -46,8 +46,22 @@ class AppContainer(val context: Context) {
      */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })
 
-    val settings = SettingsRepository(context, appScope)
-    val notifySettings = NotifySettingsRepository(context, appScope)
+    /** A change that can't be saved is said, never dropped without a word. */
+    fun sayNotSaved() {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.save_failed_storage, android.widget.Toast.LENGTH_LONG).show() }
+    }
+
+    /** False: [change] couldn't be saved, and that was said. */
+    fun orSay(change: () -> Unit): Boolean = try {
+        change()
+        true
+    } catch (e: com.vknxworks.truectrl.data.server.NotSavedException) {
+        sayNotSaved()
+        false
+    }
+
+    val settings = SettingsRepository(context, appScope, ::sayNotSaved)
+    val notifySettings = NotifySettingsRepository(settings, appScope)
 
     /**
      * Shared HTTP client. Each server gets a copy with its own certificate pin (see httpFor), so a
@@ -90,7 +104,7 @@ class AppContainer(val context: Context) {
         if (runCatching { startPrefs.getBoolean(KEY_LOCK_OFF, false) }.getOrDefault(false)) {
             false
         } else {
-            runBlocking { runCatching { settings.stored.first().appLock }.getOrDefault(false) }
+            runBlocking { runCatching { settings.shown.first().appLock }.getOrDefault(false) }
         }
     )
 
@@ -111,8 +125,14 @@ class AppContainer(val context: Context) {
         withContext(Dispatchers.Default) { vault.setUp(pin) }
         settings.update { it.copy(appLock = true) }
         // The PIN counts from here on; what fails now is done at the next unlock.
-        withContext(Dispatchers.IO) { runCatching { serverStore.applySealing() } }
+        withContext(Dispatchers.IO) { runCatching { sealAsWanted() } }
         sessions.setLocked(false)
+    }
+
+    /** Whether background checks sign in while TrueCtrl is locked is in the settings: without those the sign-ins stay as they are. */
+    private suspend fun sealAsWanted() {
+        notifySettings.real.first { it }
+        serverStore.applySealing()
     }
 
     /**
@@ -127,9 +147,20 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): sign-ins go back to Keystore-only encryption. Throws, still on, when they can't. */
     suspend fun disableLock() {
-        withContext(Dispatchers.IO) { serverStore.applySealing(seal = false) }
-        settings.update { it.copy(appLock = false) }
-        vault.disable()
+        try {
+            withContext(Dispatchers.IO) { serverStore.applySealing(seal = false) }
+            if (!settings.update { it.copy(appLock = false) }) throw java.io.IOException("not saved")
+            withContext(Dispatchers.IO) { vault.disable() }
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is done at the next unlock.
+            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                if (vault.enabled) {
+                    settings.update { it.copy(appLock = true) }
+                    if (notifySettings.real.value) runCatching { serverStore.applySealing() }
+                }
+            }
+            throw e
+        }
     }
 
     /**
@@ -164,7 +195,7 @@ class AppContainer(val context: Context) {
     fun onUnlocked() {
         AppLock.markUnlocked()
         // Background checks may have been turned on or off since the secrets were last sealed.
-        appScope.launch { runCatching { serverStore.applySealing() } }
+        appScope.launch { runCatching { sealAsWanted() } }
         sessions.setLocked(false)
     }
 
@@ -220,7 +251,7 @@ class AppContainer(val context: Context) {
         // sign-ins and turning them off seals them again (only possible while unlocked).
         appScope.launch {
             notifySettings.settings.map { it.needsBackgroundSignIn }.distinctUntilChanged().drop(1).collect {
-                if (vault.isOpen) runCatching { serverStore.applySealing() }
+                if (vault.isOpen) runCatching { sealAsWanted() }
             }
         }
     }

@@ -108,7 +108,7 @@ fun NotificationsScreen() {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             batteryVersion++
             servers.forEach { CheckStore.read(context, it.id) }
-            Push.load(context, c.notifySettings.current().push)
+            c.notifySettings.currentOrNull()?.let { Push.load(context, it.push) }
         }
     }
     val endpoint = (pushStatus as? PushStatus.Registered)?.endpoint

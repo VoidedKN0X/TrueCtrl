@@ -1022,6 +1022,7 @@
     <string name="lock_pin_too_easy">Trop facile à deviner. Essayez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
     <string name="lock_save_failed">Impossible d’enregistrer le code PIN. Réessayez.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Suivant</string>
     <string name="lock_done">Terminé</string>
@@ -1429,4 +1430,14 @@
     <string name="app_rollback_data">Restaurer aussi ses données</string>
     <string name="app_rollback_data_sub">Le stockage créé par TrueNAS pour l’appli (ix-volumes) revient au snapshot de cette version : tout ce qui a été enregistré depuis est perdu. Vos propres dossiers ne changent jamais.</string>
     <string name="app_rolled_back">%1$s est revenue à %2$s</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Ce que TrueCtrl a enregistré sur ce téléphone (ses réglages, vos serveurs ou leurs connexions) est endommagé ou vide. Rien n\'a été modifié. Tant que cela ne peut pas être lu, tout ce qui masque quelque chose est activé, rien n\'est vérifié en arrière-plan et les changements ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer ?</string>
+    <string name="settings_unreadable_sure_body">Ce qui est endommagé doit être configuré à nouveau. Il peut s\'agir de vos serveurs, de leurs connexions et d\'options comme « Masquer dans les captures d\'écran » et les notifications. Le fichier endommagé est conservé ; un fichier avec des serveurs est supprimé quand vous retirez votre dernier serveur, et « Code PIN oublié ? » supprime tout.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="save_failed_storage">Impossible d\'enregistrer. Vérifiez si le stockage du téléphone est plein.</string>
 </resources>

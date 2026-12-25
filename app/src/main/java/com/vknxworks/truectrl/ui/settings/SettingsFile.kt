@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.settings
 
+import com.vknxworks.truectrl.data.notify.NotifySettings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,8 +59,10 @@ fun SettingsFileGroup() {
         if (uri == null) return@rememberLauncherForActivityResult
         c.appScope.launch {
             val ok = runCatching {
+                // The standard settings aren't yours: nothing is exported while yours can't be read.
+                val mine = checkNotNull(c.notifySettings.currentOrNull())
                 val text = SettingsBackups.export(
-                    c.settings.stored.first(), c.notifySettings.current(), c.serverStore.servers.value,
+                    c.settings.stored.first(), mine, c.serverStore.servers.value,
                     BuildConfig.VERSION_NAME, Instant.now().toString(),
                 )
                 withContext(Dispatchers.IO) {
@@ -82,7 +85,7 @@ fun SettingsFileGroup() {
                         String(bytes, Charsets.UTF_8)
                     }
                 }
-                SettingsBackups.plan(SettingsBackups.parse(text), c.settings.stored.first(), c.notifySettings.current(), c.serverStore.servers.value)
+                SettingsBackups.plan(SettingsBackups.parse(text), c.settings.shown.first(), c.notifySettings.currentOrNull() ?: NotifySettings(), c.serverStore.servers.value)
             }
             withContext(Dispatchers.Main) {
                 val read = result.getOrNull()
@@ -144,8 +147,8 @@ fun SettingsFileGroup() {
                         plan = null
                         c.appScope.launch {
                             val ok = runCatching {
-                                c.settings.update { SettingsBackups.applyTo(it, p) }
-                                c.notifySettings.update { SettingsBackups.applyTo(it, p) }
+                                check(c.settings.update { SettingsBackups.applyTo(it, p) })
+                                check(c.notifySettings.update { SettingsBackups.applyTo(it, p) })
                                 p.servers.forEach { r -> c.serverStore.update(r.id) { SettingsBackups.applyTo(it, r) } }
                             }.isSuccess
                             withContext(Dispatchers.Main) { toast(if (ok) R.string.settings_file_imported else R.string.settings_file_import_failed) }

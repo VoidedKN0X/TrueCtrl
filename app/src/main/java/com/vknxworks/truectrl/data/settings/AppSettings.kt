@@ -1,25 +1,26 @@
 package com.vknxworks.truectrl.data.settings
 
+import kotlinx.coroutines.flow.first
+import androidx.datastore.preferences.core.MutablePreferences
+import java.io.IOException
+import java.io.File
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.truectrl.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** App-wide preferences (not per server). Server settings and secrets live elsewhere, encrypted. */
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "truectrl")
+/** App-wide preferences (not per server). Only for [SettingsRepository.safe]: nothing else reads or writes it. */
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "truectrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -54,7 +55,8 @@ data class AppSettings(
     val hideRecents: Boolean = false,
 )
 
-class SettingsRepository(private val context: Context, scope: CoroutineScope) {
+/** [onNotSaved]: a change couldn't be saved, usually because the phone's storage is full. */
+class SettingsRepository(context: Context, scope: CoroutineScope, private val onNotSaved: () -> Unit) {
     private object K {
         val theme = stringPreferencesKey("theme")
         val dynamic = booleanPreferencesKey("dynamic_color")
@@ -68,19 +70,42 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacyHideContent = booleanPreferencesKey("hide_content")
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
-        .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+    /**
+     * The settings, those of the notifications too. While they can't be read, the defaults count with everything that hides
+     * something on. Nothing runs in the background then, and what is scheduled stays.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/truectrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+    }
 
-    /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. */
-    val stored: Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }
+    private val now = RealSettings(safe, scope) { it.toSettings() }
+    val settings: StateFlow<AppSettings> = now.settings
+
+    /** The stored settings as they're read and changed, without [settings]' placeholder at start-up. Waits while they can't be read. */
+    val stored: Flow<AppSettings> = safe.data.map { it.toSettings() }
+
+    /** The same for the screen: the careful ones while they can't be read. */
+    val shown: Flow<AppSettings> = safe.dataOrCautious.map { it.toSettings() }
+
+    /** Saves a change to the settings. False: it couldn't be saved, everything stays as it was, and the user was told. */
+    internal suspend fun save(change: (MutablePreferences) -> Unit): Boolean = try {
+        safe.edit { change(it) }
+        true
+    } catch (e: SettingsUnreadableException) {
+        // The notice shows again by itself.
+        false
+    } catch (e: IOException) {
+        onNotSaved()
+        false
+    }
 
     init {
         // Versions before 0.9.2 stored the choice for the old opt-in stats under keys starting with
         // "usage_". Nothing uses them any more, so they're deleted from the phone.
         scope.launch {
             runCatching {
-                context.appDataStore.edit { p ->
+                if (safe.data.first().asMap().keys.any { it.name.startsWith("usage_") }) safe.edit { p ->
                     p.asMap().keys.filter { it.name.startsWith("usage_") }.forEach { p.remove(it) }
                 }
             }
@@ -98,8 +123,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         hideRecents = this[K.hideRecents] ?: this[K.legacyHideContent] ?: false,
     )
 
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+    /** See [save]. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
+        return save { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor

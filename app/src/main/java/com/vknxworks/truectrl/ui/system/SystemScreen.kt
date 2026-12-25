@@ -347,8 +347,7 @@ fun SystemScreen() {
             },
             confirmButton = {
                 TextButton(enabled = ok, onClick = {
-                    c.serverStore.update(server.id) { it.copy(proxmoxVmId = parsed) }
-                    editVm = false
+                    if (c.orSay { c.serverStore.update(server.id) { it.copy(proxmoxVmId = parsed) } }) editVm = false
                 }) { Text(stringResource(R.string.save)) }
             },
             dismissButton = { TextButton(onClick = { editVm = false }) { Text(stringResource(R.string.cancel)) } },

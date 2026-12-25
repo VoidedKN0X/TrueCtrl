@@ -70,7 +70,7 @@ class Sessions(
             scope = scope,
             // The live setting, not this copy: read-only mode changes without replacing the connection.
             readOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: true },
-            onVersion = { v -> if (v != server.tnVersion) store.update(server.id) { it.copy(tnVersion = v) } },
+            onVersion = { v -> if (v != server.tnVersion) runCatching { store.update(server.id) { it.copy(tnVersion = v) } } },
             allowed = { !locked },
         )
         cached = key to connection
@@ -129,9 +129,7 @@ class Sessions(
     /** Throws when the sign-in can't be saved; nothing changed then. */
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
-        store.saveSecrets(saved.id, secrets)
-        store.save(saved)
-        store.setActive(saved.id)
+        store.add(saved, secrets)
         // Editing a server can leave its settings unchanged but its secrets new: reconnect either way.
         revision.value++
         return saved

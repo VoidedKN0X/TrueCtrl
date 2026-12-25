@@ -63,7 +63,9 @@ class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWo
 
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        val settings = c.notifySettings.current()
+        // What can't be read says nothing about what you chose or have: later again.
+        if (c.serverStore.unreadable) return Result.retry()
+        val settings = c.notifySettings.currentOrNull() ?: return Result.retry()
         if (!settings.diskHealth && !inputData.getBoolean(NotifyWorker.KEY_FORCE, false)) return Result.success()
         val servers = c.sessions.servers.value
         // Null too when the saved token can't be opened now: nothing is posted without it. The phone's own notification still comes.

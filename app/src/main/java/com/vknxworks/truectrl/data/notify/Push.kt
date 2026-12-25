@@ -351,7 +351,7 @@ class PushReceiver : BroadcastReceiver() {
                 val pending = goAsync()
                 c.appScope.launch {
                     try {
-                        val settings = c.notifySettings.current()
+                        val settings = c.notifySettings.currentOrNull() ?: return@launch
                         if (!settings.push) return@launch
                         Notifier.post(app, Push.toAlert(app, text), Notifier.CH_TRUENAS)
                         // Something happened on the server: refresh the background check too.

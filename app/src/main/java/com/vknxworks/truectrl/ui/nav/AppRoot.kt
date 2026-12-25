@@ -145,7 +145,7 @@ private fun MainScaffold() {
     // once, as soon as TrueCtrl is unlocked. After that, the Notifications screen shows it and offers the fix.
     val c = LocalContext.current.container
     val notifySettings by c.notifySettings.settings.collectAsStateWithLifecycle()
-    val stored by c.settings.stored.collectAsState(initial = null)
+    val stored by c.settings.shown.collectAsState(initial = null)
     val covered = lockCovering(stored?.appLock ?: c.lockAtStart, c.vault)
     val notificationAccess = rememberNotificationAccess()
     val notificationsInUse = notifySettings.polling || notifySettings.push

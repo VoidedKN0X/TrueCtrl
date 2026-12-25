@@ -1,22 +1,18 @@
 package com.vknxworks.truectrl.data.notify
 
-import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.vknxworks.truectrl.R
 import com.vknxworks.truectrl.data.overview.Severity
-import com.vknxworks.truectrl.data.settings.appDataStore
+import com.vknxworks.truectrl.data.settings.RealSettings
+import com.vknxworks.truectrl.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 
 /** Things TrueCtrl can notify about. Each can be switched off. */
 enum class NotifyEvent(@StringRes val label: Int, @StringRes val summary: Int) {
@@ -63,7 +59,7 @@ data class NotifySettings(
     }
 }
 
-class NotifySettingsRepository(private val context: Context, scope: CoroutineScope) {
+class NotifySettingsRepository(private val app: SettingsRepository, scope: CoroutineScope) {
     private object K {
         val polling = booleanPreferencesKey("notify_polling")
         val interval = intPreferencesKey("notify_interval")
@@ -78,12 +74,17 @@ class NotifySettingsRepository(private val context: Context, scope: CoroutineSco
         val ntfyPin = stringPreferencesKey("disk_ntfy_cert_pin")
     }
 
-    val settings: StateFlow<NotifySettings> = context.appDataStore.data
-        .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, NotifySettings())
+    private val now = RealSettings(app.safe, scope) { it.toSettings() }
 
-    /** The saved settings, read directly (for the background worker, before the flow has a value). */
-    suspend fun current(): NotifySettings = context.appDataStore.data.first().toSettings()
+    /** Everything off until the saved settings are there: look at [real] before that means something. */
+    val settings: StateFlow<NotifySettings> = now.settings
+    val real: StateFlow<Boolean> = now.real
+
+    /** The saved settings, read directly (for the background worker, before the flow has a value). Waits while they can't be read. */
+    suspend fun current(): NotifySettings = app.safe.data.first().toSettings()
+
+    /** The same, or null when they can't be read now. */
+    suspend fun currentOrNull(): NotifySettings? = app.safe.dataOrCautious.first().takeIf { it !== app.safe.cautious }?.toSettings()
 
     private fun Preferences.toSettings() = NotifySettings(
         polling = this[K.polling] ?: false,
@@ -99,8 +100,9 @@ class NotifySettingsRepository(private val context: Context, scope: CoroutineSco
         ntfyCertPin = this[K.ntfyPin].orEmpty(),
     )
 
-    suspend fun update(transform: (NotifySettings) -> NotifySettings) {
-        context.appDataStore.edit { p ->
+    /** False: it isn't saved, and the user was told. */
+    suspend fun update(transform: (NotifySettings) -> NotifySettings): Boolean {
+        return app.save { p ->
             val s = transform(p.toSettings())
             p[K.polling] = s.polling
             p[K.interval] = s.intervalMinutes

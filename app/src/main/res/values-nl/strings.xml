@@ -982,6 +982,7 @@
     <string name="lock_pin_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
     <string name="lock_save_failed">De pincode opslaan is mislukt. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
     <string name="lock_delete_digit">Wissen</string>
@@ -1400,4 +1401,14 @@
     <string name="app_rollback_data">Ook zijn data terugzetten</string>
     <string name="app_rollback_data_sub">Opslag die TrueNAS voor de app maakte (ix-volumes) keert terug naar de snapshot van die versie: alles wat sindsdien bewaard is, gaat verloren. Je eigen mappen veranderen nooit.</string>
     <string name="app_rolled_back">%1$s staat terug op %2$s</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Wat TrueCtrl op deze telefoon heeft bewaard (de instellingen, je servers of hun aanmeldingen) is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, staat alles aan wat iets verbergt, wordt er niets op de achtergrond gecontroleerd en worden wijzigingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen?</string>
+    <string name="settings_unreadable_sure_body">Wat beschadigd is, moet je opnieuw instellen. Dat kunnen je servers, hun aanmeldingen en opties zoals \"Verbergen in screenshots\" en meldingen zijn. Het beschadigde bestand wordt bewaard; een met servers wordt verwijderd als je je laatste server verwijdert, en \"Pincode vergeten?\" verwijdert alles.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
+    <string name="save_failed_storage">Dit kon niet worden bewaard. Kijk of de opslag van de telefoon vol is.</string>
 </resources>

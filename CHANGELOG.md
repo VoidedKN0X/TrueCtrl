@@ -13,6 +13,7 @@ Not checked on a phone yet.
 - **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and TrueCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into TrueCtrl.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- **The explanations in Settings and the lines under a name are no longer cut off** after three lines.
 
 ## v0.29.3 (2026-12-25)
 

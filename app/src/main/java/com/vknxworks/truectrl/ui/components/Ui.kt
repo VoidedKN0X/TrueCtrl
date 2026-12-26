@@ -368,7 +368,8 @@ fun GroupRow(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
-                    maxLines = 3,
+                    // Also names and texts from the server, so not without a limit.
+                    maxLines = 12,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -11,6 +11,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - **What can't be saved is said.** With full storage, a new server, "Read-only mode" or another setting seemed saved and was gone after a restart. TrueCtrl now says that it wasn't saved, and everything stays as it was. A server and its sign-in are saved together or not at all.
 - The settings file isn't saved while your settings or servers can't be read. It would have held the standard settings or no servers.
 - Replacing a saved file never deletes the old one first.
+- **A failed configuration backup no longer deletes an earlier one.** When you picked an existing file for TrueNAS's configuration backup and the server couldn't be reached or refused, that file was deleted. Now the backup is downloaded and looked at inside TrueCtrl first, and only then goes into your file; the copy inside TrueCtrl is deleted right after. When nothing was written, a file you picked is only removed if it's empty.
 
 ### Security
 - **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and TrueCtrl says so.

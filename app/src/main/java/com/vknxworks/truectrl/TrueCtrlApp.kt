@@ -18,6 +18,8 @@ class TrueCtrlApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.finishReset()
+        // A configuration backup whose download the end of the app cut off: it holds secrets.
+        com.vknxworks.truectrl.data.system.ConfigDownload.clear(this)
         Notifier.createChannels(this)
         val c = container
         // The home-screen widgets and the Quick Settings tile were removed: delete the summary of each

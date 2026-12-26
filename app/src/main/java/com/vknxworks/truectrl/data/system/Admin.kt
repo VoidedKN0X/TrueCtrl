@@ -25,7 +25,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import java.io.OutputStream
+import java.io.File
 
 // Everything below is read leniently, like the rest of the app: a missing or new field never crashes.
 
@@ -630,13 +630,12 @@ class AdminRepository(private val sessions: Sessions) {
     // --- Configuration backup ---
 
     /**
-     * Downloads the server's configuration (config.save through core.download) into the stream [open]
-     * gives and returns the number of bytes written. With [secretSeed] or [rootKeys] TrueNAS makes a
+     * Downloads the server's configuration (config.save through core.download) into [into], a file of
+     * the app itself, looks whether it is one and returns its size. With [secretSeed] or [rootKeys] TrueNAS makes a
      * tar file that also holds those; without them it's the configuration database alone. The
      * download address works once and is only fetched from this server, with its pinned certificate.
-     * [open] runs on a background thread, and only once TrueNAS has answered.
      */
-    suspend fun downloadConfig(secretSeed: Boolean, rootKeys: Boolean, fileName: String, open: () -> OutputStream): Long {
+    suspend fun downloadConfig(secretSeed: Boolean, rootKeys: Boolean, fileName: String, into: File): Long {
         val c = conn()
         val options = buildJsonObject {
             put("secretseed", secretSeed)
@@ -649,16 +648,26 @@ class AdminRepository(private val sessions: Sessions) {
         )
         val path = result.arr()?.getOrNull(1).str()?.takeIf { it.startsWith("/") } ?: throw TnError.Call(null, null)
         return withContext(Dispatchers.IO) {
-            try {
-                c.download(path).use { response ->
-                    if (!response.isSuccessful) throw TnError.Call(null, "HTTP ${response.code}")
-                    val body = response.body ?: throw TnError.Call(null, null)
-                    open().use { out -> body.byteStream().use { input -> input.copyTo(out) } }
+            val answer = try { c.download(path) } catch (e: java.io.IOException) { throw if (e is TnError) e else TnError.fromIo(e) }
+            answer.use { response ->
+                if (!response.isSuccessful) throw TnError.Call(null, "HTTP ${response.code}")
+                val body = response.body ?: throw TnError.Call(null, null)
+                val length = body.contentLength()
+                var bytes = 0L
+                into.outputStream().use { out ->
+                    val input = body.byteStream()
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        // Only what goes wrong here is the connection's fault, not a phone that is full.
+                        val n = try { input.read(buffer) } catch (e: java.io.IOException) { throw TnError.fromIo(e) }
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        bytes += n
+                    }
                 }
-            } catch (e: TnError) {
-                throw e
-            } catch (e: java.io.IOException) {
-                throw TnError.fromIo(e)
+                if (length >= 0 && bytes != length) throw TnError.Unreachable(null)
+                if (!ConfigDownload.looksRight(into)) throw TnError.NotTrueNas(null)
+                bytes
             }
         }
     }

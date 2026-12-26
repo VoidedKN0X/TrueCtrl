@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.vknxworks.truectrl.data.ChosenFile
+import com.vknxworks.truectrl.data.system.ConfigDownload
 import com.vknxworks.truectrl.R
 import com.vknxworks.truectrl.container
 import com.vknxworks.truectrl.ui.components.CtrlDialog
@@ -28,7 +30,10 @@ import com.vknxworks.truectrl.ui.components.errorMessage
 import com.vknxworks.truectrl.ui.components.formatBytes
 import com.vknxworks.truectrl.ui.lock.AppLock
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -54,18 +59,29 @@ fun ConfigBackupDialog(hostname: String, version: String, onDismiss: () -> Unit,
         val name = fileName(hostname, version, seed || keys)
         running = true
         c.appScope.launch {
+            var begun = false
+            var own: File? = null
             val message = try {
-                val bytes = c.admin.downloadConfig(seed, keys, name) {
-                    context.contentResolver.openOutputStream(uri) ?: throw IOException("Could not open the file")
+                val part = withContext(Dispatchers.IO) { ConfigDownload.newFile(context) }.also { own = it }
+                val bytes = c.admin.downloadConfig(seed, keys, name, part)
+                withContext(Dispatchers.IO) {
+                    // Only now that the backup is here and looks right: "wt" empties the file, also an existing one that was picked.
+                    (context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Could not open the file")).use { out ->
+                        begun = true
+                        part.inputStream().use { it.copyTo(out) }
+                    }
                 }
-                if (bytes <= 0) throw IOException("Empty download")
                 context.getString(R.string.config_saved, formatBytes(bytes))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // The file was made a moment ago for this download and holds nothing useful: remove it again.
-                runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+                withContext(Dispatchers.IO) {
+                    // Half a backup is of no use. A file nothing was written to can be an earlier backup that was picked: only an empty one goes.
+                    if (begun) runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) } else ChosenFile.deleteIfEmpty(context.contentResolver, uri)
+                }
                 context.getString(R.string.config_failed, errorMessage(context, e, host))
+            } finally {
+                own?.delete()
             }
             running = false
             onDone(message)

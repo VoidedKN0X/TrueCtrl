@@ -16,10 +16,14 @@ class SavedTextsTest {
         var dead = setOf<String>()
         var writes = true
         var pauses = 0
+
+        /** Every reading after this many fails. */
+        var good = Int.MAX_VALUE
         override fun encrypt(plain: String): String { check(writes); return "new:$plain" }
         override fun decrypt(encoded: String): Secret = when {
             encoded.isEmpty() -> Secret.Text("")
             failing > 0 -> { failing--; Secret.Unreadable(busy) }
+            good-- <= 0 -> Secret.Unreadable(busy)
             encoded.substringBefore(':') in dead -> Secret.Unreadable(false)
             else -> Secret.Text(encoded.substringAfter(':'))
         }
@@ -54,6 +58,14 @@ class SavedTextsTest {
             box.failing = 1
             assertThrows(StorageBusyException::class.java) { texts.again(saved, seal) }
         }
+    }
+
+    @Test fun oneGoodReadingIsEnough() {
+        // A second one that failed left the text sealed without a word, and the lock's key went.
+        box.good = 1
+        assertEquals("new:secret", texts.again("new:<A>secret", seal = false))
+        box.good = 1
+        assertEquals("new:<A>secret", texts.again("new:secret", seal = true))
     }
 
     @Test fun aDeadKeyLeavesTheTextByteForByte() {

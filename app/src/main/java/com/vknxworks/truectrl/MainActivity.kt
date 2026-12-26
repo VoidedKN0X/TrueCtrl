@@ -23,8 +23,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.truectrl.ui.nav.AppRoot
 import com.vknxworks.truectrl.ui.nav.Shortcuts
 import com.vknxworks.truectrl.ui.theme.TrueCtrlTheme
-import android.view.WindowManager
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import com.vknxworks.truectrl.ui.components.LocalUnderLock
 import com.vknxworks.truectrl.ui.components.ScreenPrivacy
@@ -46,6 +44,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The app was opened: a sign-in the server refused may be sent once more.
+        if (savedInstanceState == null) container.sessions.newStart()
         // An app shortcut; not again when the activity is recreated.
         if (handledIntents.shouldTake(savedInstanceState, intent)) {
             handledIntents.taken(intent)

@@ -82,6 +82,7 @@ class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWo
                 if (access?.connected == true && caps != null) DiskHealth.read(connection, caps) else null
             }.getOrNull()
             connection.stop()
+            c.refusedNotice.tell(server.id) { Notifier.postRefused(applicationContext, server.id, server.name) }
             val now = System.currentTimeMillis()
             if (input == null) {
                 DiskHealthStore.write(applicationContext, server.id, prev.copy(lastCheckAt = now, lastResult = "failed"))

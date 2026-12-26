@@ -44,8 +44,9 @@ class SavedTexts(private val box: SecretBox, private val lock: Sealer) {
         return open(saved.orEmpty())
     }
 
-    private fun open(saved: String): Secret {
-        val outer = box.decrypt(saved)
+    private fun open(saved: String): Secret = opened(box.decrypt(saved))
+
+    private fun opened(outer: Secret): Secret {
         if (outer !is Secret.Text || !lock.isSealed(outer.value)) return outer
         if (!lock.isOpen) return Secret.Locked
         return lock.open(outer.value)?.let(Secret::Text) ?: if (lock.isOpen) Secret.Unreadable(busy = false) else Secret.Locked
@@ -63,14 +64,14 @@ class SavedTexts(private val box: SecretBox, private val lock: Sealer) {
      */
     fun again(saved: String?, seal: Boolean): String? {
         if (saved.isNullOrEmpty()) return saved
-        return when (val now = read(saved)) {
-            is Secret.Text -> if (isSealed(saved) == seal && !box.isOld(saved)) saved else write(now.value, seal)
+        // Read once: with a second reading that fails, a sealed text would be taken for one that isn't, and stay sealed.
+        val outer = box.decrypt(saved)
+        return when (val now = opened(outer)) {
+            is Secret.Text -> if ((outer is Secret.Text && lock.isSealed(outer.value)) == seal && !box.isOld(saved)) saved else write(now.value, seal)
             is Secret.Unreadable -> if (now.busy) throw StorageBusyException() else saved
             Secret.Locked -> throw LockedException()
         }
     }
-
-    private fun isSealed(saved: String): Boolean = (box.decrypt(saved) as? Secret.Text)?.let { lock.isSealed(it.value) } == true
 }
 
 /** Saving was refused because the login is sealed and TrueCtrl is locked (it would be written back empty). */

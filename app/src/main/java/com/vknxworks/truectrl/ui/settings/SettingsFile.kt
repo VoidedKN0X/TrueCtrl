@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.vknxworks.truectrl.BuildConfig
 import com.vknxworks.truectrl.R
 import com.vknxworks.truectrl.container
+import com.vknxworks.truectrl.data.ChosenFile
 import com.vknxworks.truectrl.data.overview.Severity
 import com.vknxworks.truectrl.data.settings.BackupFormatException
 import com.vknxworks.truectrl.data.settings.RestorePlan
@@ -57,6 +58,11 @@ fun SettingsFileGroup() {
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        if (c.settings.safe.unreadable.value) {
+            toast(R.string.settings_unreadable)
+            c.appScope.launch(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
+            return@rememberLauncherForActivityResult
+        }
         c.appScope.launch {
             val ok = runCatching {
                 // The standard settings and "no servers" aren't yours: nothing is exported while yours can't be read.
@@ -70,6 +76,7 @@ fun SettingsFileGroup() {
                     (context.contentResolver.openOutputStream(uri, "wt") ?: error("no stream")).use { it.write(text.toByteArray()) }
                 }
             }.isSuccess
+            if (!ok) withContext(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             withContext(Dispatchers.Main) { toast(if (ok) R.string.settings_file_exported else R.string.settings_file_export_failed) }
         }
     }

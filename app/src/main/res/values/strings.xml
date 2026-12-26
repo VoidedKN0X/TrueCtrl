@@ -476,6 +476,8 @@
     <string name="nt_alert_title">TrueNAS alert</string>
     <string name="nt_task_failed_text">TrueNAS didn\'t say why.</string>
     <string name="nt_update_text">Open TrueCtrl or the TrueNAS web UI to update.</string>
+    <string name="nt_refused_title">Checks of %1$s have stopped</string>
+    <string name="nt_refused_text">The saved sign-in was refused. Open TrueCtrl to sign in again.</string>
     <string name="nt_unreachable">Can\'t reach %1$s</string>
     <string name="nt_push_title">TrueNAS alert</string>
     <string name="nt_push_cleared">TrueNAS alert cleared</string>
@@ -1079,7 +1081,7 @@
     <string name="lock_erase_continue">Continue</string>
     <string name="lock_erase_sure_title">Erase it for good?</string>
     <string name="lock_erase_sure_body">This can\'t be undone. TrueCtrl closes and starts as if it was just installed.</string>
-    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear TrueCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="lock_choose_pin">Choose an app PIN</string>
     <string name="lock_migrate_intro">TrueCtrl\'s app lock now has its own PIN, separate from your phone\'s. Your saved sign-ins are encrypted with it while the app is locked.</string>
     <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, everything TrueCtrl keeps on this phone has to be erased.</string>
@@ -1092,6 +1094,7 @@
     <string name="lock_repeat_pin">Enter the same PIN again</string>
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_saving">Saving…</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
     <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_ok">OK</string>

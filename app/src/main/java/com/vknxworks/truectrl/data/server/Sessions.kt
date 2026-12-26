@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.data.server
 
+import com.vknxworks.truectrl.data.api.SignIns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +26,13 @@ class Sessions(
     private val baseHttp: OkHttpClient,
     private val scope: CoroutineScope,
     lockedAtStart: Boolean,
+    private val signIns: SignIns,
 ) {
+    init {
+        // A background check got in after all.
+        signIns.onAccepted = { id -> active.value?.takeIf { it.server.id == id && !it.connection.access.value.connected && foreground && !locked }?.connection?.start() }
+    }
+
     /** While the app lock is locked, no connection is opened (the sign-in may be sealed anyway). */
     @Volatile
     private var locked = lockedAtStart
@@ -72,6 +79,7 @@ class Sessions(
             readOnly = { store.servers.value.firstOrNull { it.id == server.id }?.readOnly ?: true },
             onVersion = { v -> if (v != server.tnVersion) runCatching { store.update(server.id) { it.copy(tnVersion = v) } } },
             allowed = { !locked },
+            signIn = signIns.of(server.id),
         )
         cached = key to connection
         if (foreground && !locked) connection.start()
@@ -88,6 +96,7 @@ class Sessions(
         secrets = { store.secrets(server.id, wait = true) },
         scope = scope,
         readOnly = { true },
+        signIn = signIns.of(server.id),
     )
 
     @Synchronized
@@ -114,8 +123,12 @@ class Sessions(
         revision.value++
     }
 
-    /** Connects again now (the Retry button). */
+    /** The app was opened: a sign-in the server refused may be sent once more. */
+    fun newStart() = signIns.newStart()
+
+    /** Connects again now (the Retry button, or a page pulled down); a sign-in the server refused may be sent once more. */
     fun reconnect() {
+        active.value?.let { signIns.tryAgain(it.server.id) }
         active.value?.connection?.restart()
     }
 
@@ -130,6 +143,7 @@ class Sessions(
     fun add(server: Server, secrets: ServerSecrets): Server {
         val saved = if (server.id.isBlank()) server.copy(id = UUID.randomUUID().toString()) else server
         store.add(saved, secrets)
+        signIns.savedAnew(saved.id)
         // Editing a server can leave its settings unchanged but its secrets new: reconnect either way.
         revision.value++
         return saved
@@ -137,7 +151,10 @@ class Sessions(
 
     fun switchTo(id: String) = store.setActive(id)
 
-    fun remove(id: String) = store.remove(id)
+    fun remove(id: String) {
+        store.remove(id)
+        signIns.savedAnew(id)
+    }
 
     fun setReadOnly(id: String, readOnly: Boolean) = store.update(id) { it.copy(readOnly = readOnly) }
 }

@@ -55,20 +55,21 @@ class Checker(private val context: Context) {
 
     private fun s(id: Int, vararg args: Any) = context.getString(id, *args)
 
-    suspend fun check(server: Server, connection: Connection, config: CheckConfig, prev: CheckState): CheckResult {
+    suspend fun check(server: Server, connection: Connection, config: CheckConfig, prev: CheckState, isRefused: () -> Boolean): CheckResult {
         val now = System.currentTimeMillis()
+        fun unread(e: TnError) = unread(server, config, prev, e, now, isRefused(), { errorMessage(context, e, server.host) }) { id, name -> s(id, name) }
         connection.start()
         val access = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
             connection.access.first { it.connected || it.error?.needsUser == true }
         }
         val caps = access?.capabilities
         if (access?.connected != true || caps == null) {
-            return unreachable(server, config, prev, access?.error ?: TnError.Unreachable(null), now)
+            return unread(access?.error ?: TnError.Unreachable(null))
         }
         val snapshot = try {
             OverviewReader.read(connection, caps, OverviewSnapshot(), checkLegacyUpdate = false)
         } catch (e: TnError) {
-            return unreachable(server, config, prev, e, now)
+            return unread(e)
         }
         return evaluate(server, snapshot, config, prev, now)
     }
@@ -192,34 +193,37 @@ class Checker(private val context: Context) {
         )
     }
 
-    /** Notified after two failed checks in a row, so a single blip doesn't wake anyone. */
-    private fun unreachable(server: Server, config: CheckConfig, prev: CheckState, error: TnError, now: Long): CheckResult {
-        val count = prev.unreachableCount + 1
-        val k = "${server.id}:unreachable"
-        val post = if ((count >= 2 || error.needsUser) && k !in prev.active && config.notify.on(NotifyEvent.UNREACHABLE)) {
-            listOf(
-                Alert(
-                    k, NotifyEvent.UNREACHABLE, Severity.WARNING,
-                    s(R.string.nt_unreachable, server.name),
-                    errorMessage(context, error, server.host),
-                ),
-            )
-        } else {
-            emptyList()
-        }
-        return CheckResult(
-            post = post,
-            cancel = emptySet(),
-            state = prev.copy(
-                active = if (post.isNotEmpty()) prev.active + k else prev.active,
-                unreachableCount = count,
-                lastCheckAt = now,
-                lastResult = "failed",
-            ),
-        )
-    }
-
     private companion object {
         const val CONNECT_TIMEOUT_MS = 30_000L
     }
+}
+
+/** Notified after two failed checks in a row, so a single blip doesn't wake anyone. [refused]: [RefusedNotice] tells you. */
+internal fun unread(
+    server: Server, config: CheckConfig, prev: CheckState, error: TnError, now: Long, refused: Boolean, why: () -> String, s: (Int, String) -> String,
+): CheckResult {
+    val k = "${server.id}:unreachable"
+    if (refused) return CheckResult(emptyList(), setOf(k), prev.copy(active = prev.active - k, unreachableCount = 0, lastCheckAt = now, lastResult = "failed"))
+    val count = prev.unreachableCount + 1
+    val post = if ((count >= 2 || error.needsUser) && k !in prev.active && config.notify.on(NotifyEvent.UNREACHABLE)) {
+        listOf(
+            Alert(
+                k, NotifyEvent.UNREACHABLE, Severity.WARNING,
+                s(R.string.nt_unreachable, server.name),
+                why(),
+            ),
+        )
+    } else {
+        emptyList()
+    }
+    return CheckResult(
+        post = post,
+        cancel = emptySet(),
+        state = prev.copy(
+            active = if (post.isNotEmpty()) prev.active + k else prev.active,
+            unreachableCount = count,
+            lastCheckAt = now,
+            lastResult = "failed",
+        ),
+    )
 }

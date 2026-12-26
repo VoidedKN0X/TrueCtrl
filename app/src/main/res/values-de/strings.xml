@@ -429,6 +429,8 @@
     <string name="nt_alert_title">TrueNAS-Warnung</string>
     <string name="nt_task_failed_text">TrueNAS hat keinen Grund genannt.</string>
     <string name="nt_update_text">Öffne TrueCtrl oder die TrueNAS-Weboberfläche zum Aktualisieren.</string>
+    <string name="nt_refused_title">Prüfungen von %1$s angehalten</string>
+    <string name="nt_refused_text">Die gespeicherte Anmeldung wurde abgelehnt. Öffne TrueCtrl, um dich neu anzumelden.</string>
     <string name="nt_unreachable">%1$s nicht erreichbar</string>
     <string name="nt_push_title">TrueNAS-Warnung</string>
     <string name="nt_push_cleared">TrueNAS-Warnung aufgehoben</string>
@@ -1008,7 +1010,7 @@
     <string name="lock_erase_continue">Weiter</string>
     <string name="lock_erase_sure_title">Endgültig löschen?</string>
     <string name="lock_erase_sure_body">Das lässt sich nicht rückgängig machen. TrueCtrl schließt sich und startet wie frisch installiert.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von TrueCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_choose_pin">App-PIN festlegen</string>
     <string name="lock_migrate_intro">Die App-Sperre von TrueCtrl hat jetzt eine eigene PIN, unabhängig von der deines Handys. Deine gespeicherten Anmeldungen werden damit verschlüsselt, solange die App gesperrt ist.</string>
     <string name="lock_enable_intro">Mindestens %1$d Ziffern, anders als die PIN deines Handys. Wenn du sie vergisst, muss alles gelöscht werden, was TrueCtrl auf diesem Handy speichert.</string>
@@ -1021,6 +1023,7 @@
     <string name="lock_repeat_pin">Gib dieselbe PIN noch einmal ein</string>
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>

@@ -76,7 +76,10 @@ fun ConnectionBanner(modifier: Modifier = Modifier) {
                     TextButton(onClick = { nav.navigate(EditServerRoute(server.id)) }, colors = ButtonDefaults.textButtonColors(contentColor = CtrlColors.Error)) {
                         Text(stringResource(if (certificate) R.string.check_again else R.string.sign_in_again))
                     }
-                } else {
+                }
+                // A server can refuse a good sign-in for a moment (locked out after wrong tries), so that can ask again too.
+                val refused = error is TnError.BadApiKey || error is TnError.KeyExpired || error is TnError.BadPassword || error is TnError.Denied
+                if (!needsSetup || refused) {
                     TextButton(onClick = c.sessions::reconnect, colors = ButtonDefaults.textButtonColors(contentColor = CtrlColors.Error)) { Text(stringResource(R.string.retry)) }
                 }
             }

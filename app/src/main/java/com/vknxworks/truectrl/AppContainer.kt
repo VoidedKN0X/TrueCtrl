@@ -1,10 +1,13 @@
 package com.vknxworks.truectrl
 
+import com.vknxworks.truectrl.data.api.SignIns
 import android.content.Context
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.vknxworks.truectrl.data.notify.Notifier
 import com.vknxworks.truectrl.data.notify.NotifySettingsRepository
+import com.vknxworks.truectrl.data.notify.RefusedNotice
 import com.vknxworks.truectrl.data.overview.OverviewRepository
 import com.vknxworks.truectrl.data.server.ServerStore
 import com.vknxworks.truectrl.data.protection.ProtectionRepository
@@ -25,8 +28,6 @@ import com.vknxworks.truectrl.data.crypto.KeystoreWrapper
 import com.vknxworks.truectrl.data.crypto.SealedCache
 import com.vknxworks.truectrl.data.lock.LockReset
 import com.vknxworks.truectrl.data.lock.LockVault
-import com.vknxworks.truectrl.data.notify.CheckStore
-import com.vknxworks.truectrl.data.notify.Notifier
 import com.vknxworks.truectrl.ui.lock.AppLock
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -111,7 +112,23 @@ class AppContainer(val context: Context) {
     val serverStore = ServerStore(context, vault).apply {
         sealPolicy = { vault.enabled && !notifySettings.settings.value.needsBackgroundSignIn }
     }
-    val sessions = Sessions(serverStore, http, appScope, lockedAtStart = lockAtStart)
+    private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    val refusedNotice = RefusedNotice(
+        refused = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        told = { refusals.getStringSet(RefusedNotice.KEY, null).orEmpty() },
+        keep = { refusals.edit().putStringSet(RefusedNotice.KEY, it).apply() },
+        cancel = { Notifier.cancel(context, RefusedNotice.key(it)) },
+    )
+    val sessions = Sessions(
+        serverStore, http, appScope, lockedAtStart = lockAtStart,
+        signIns = SignIns(
+            load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+            save = {
+                refusals.edit().putStringSet(SignIns.KEY, it).apply()
+                refusedNotice.changed(it)
+            },
+        ),
+    )
 
     /** The app lock is on, either with a PIN or still the old one waiting for a PIN. */
     val lockEnabled: Boolean get() = vault.enabled || settings.settings.value.appLock
@@ -147,20 +164,18 @@ class AppContainer(val context: Context) {
     }
 
     /** Turns the app lock off (after the PIN was confirmed): sign-ins go back to Keystore-only encryption. Throws, still on, when they can't. */
-    suspend fun disableLock() {
-        try {
-            withContext(Dispatchers.IO) { serverStore.applySealing(seal = false) }
-            if (!settings.update { it.copy(appLock = false) }) throw java.io.IOException("not saved")
-            withContext(Dispatchers.IO) { vault.disable() }
-        } catch (e: Exception) {
+    suspend fun disableLock() = withContext(Dispatchers.IO) {
+        vault.turnOff({
             // Still on: sealed again at once. What can't be saved now either is done at the next unlock.
-            withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+            withContext(kotlinx.coroutines.NonCancellable) {
                 if (vault.enabled) {
                     settings.update { it.copy(appLock = true) }
                     if (notifySettings.real.value) runCatching { serverStore.applySealing() }
                 }
             }
-            throw e
+        }) {
+            serverStore.applySealing(seal = false)
+            if (!settings.update { it.copy(appLock = false) }) throw java.io.IOException("not saved")
         }
     }
 

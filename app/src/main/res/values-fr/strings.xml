@@ -429,6 +429,8 @@
     <string name="nt_alert_title">Alerte TrueNAS</string>
     <string name="nt_task_failed_text">TrueNAS n’a pas indiqué pourquoi.</string>
     <string name="nt_update_text">Ouvrez TrueCtrl ou l’interface web de TrueNAS pour mettre à jour.</string>
+    <string name="nt_refused_title">Les vérifications de %1$s sont arrêtées</string>
+    <string name="nt_refused_text">La connexion enregistrée a été refusée. Ouvrez TrueCtrl pour vous reconnecter.</string>
     <string name="nt_unreachable">Impossible de joindre %1$s</string>
     <string name="nt_push_title">Alerte TrueNAS</string>
     <string name="nt_push_cleared">Alerte TrueNAS levée</string>
@@ -1008,7 +1010,7 @@
     <string name="lock_erase_continue">Continuer</string>
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. TrueCtrl se ferme et redémarre comme après l\'installation.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de TrueCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="lock_choose_pin">Choisir un code PIN d’appli</string>
     <string name="lock_migrate_intro">Le verrouillage de TrueCtrl a désormais son propre code PIN, distinct de celui de votre téléphone. Vos identifiants enregistrés sont chiffrés avec ce code tant que l’appli est verrouillée.</string>
     <string name="lock_enable_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, tout ce que TrueCtrl conserve sur ce téléphone devra être effacé.</string>
@@ -1021,6 +1023,7 @@
     <string name="lock_repeat_pin">Saisissez à nouveau le même code PIN</string>
     <string name="lock_pin_too_easy">Trop facile à deviner. Essayez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="lock_save_failed">Impossible d’enregistrer le code PIN. Réessayez.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_ok">OK</string>

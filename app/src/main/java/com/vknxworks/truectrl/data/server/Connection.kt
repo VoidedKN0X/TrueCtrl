@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.data.server
 
+import com.vknxworks.truectrl.data.api.SignIns
 import com.vknxworks.truectrl.data.api.Capabilities
 import com.vknxworks.truectrl.data.api.LoginResult
 import com.vknxworks.truectrl.data.api.ReadOnlyGate
@@ -71,6 +72,8 @@ class Connection(
     private val onVersion: (String) -> Unit = {},
     /** False while the app lock is locked: nothing connects or is sent until it's unlocked. */
     private val allowed: () -> Boolean = { true },
+    /** Whether the server refused the saved sign-in: then it isn't sent again by itself. */
+    private val signIn: SignIns.SignIn,
 ) {
     /** Built on first use (a connect, off the main thread): setting up TLS for a pinned certificate is slow. */
     private val http by lazy { httpFor(baseHttp, server.host, server.certPin) }
@@ -144,10 +147,17 @@ class Connection(
         }
     }
 
+    private fun isRefusal(e: Exception?) = e is TnError.BadApiKey || e is TnError.KeyExpired || e is TnError.BadPassword || e is TnError.Denied
+
+    /** What the server said to the saved sign-in, as far as this connection heard it. */
+    private fun refusal(): TnError = _access.value.error?.takeIf(::isRefusal)
+        ?: if (server.auth == AuthMethod.API_KEY) TnError.BadApiKey(null) else TnError.BadPassword()
+
     /** Checks the server, opens the socket, signs in and reads what the user may do. */
     private suspend fun open(): RpcSocket {
         // TrueNAS revokes an API key that arrives over plain HTTP: refuse before anything is sent.
         if (server.isPlainHttp && server.auth == AuthMethod.API_KEY) throw TnError.ApiKeyOverHttp()
+        if (signIn.isRefused) throw refusal()
         // Asked first: without a sign-in there is nothing to ask the server.
         val sec = secrets()
         if (sec.unreadable) throw TnError.LoginLost(sec.busy)
@@ -173,11 +183,11 @@ class Connection(
                 AuthMethod.API_KEY -> {
                     // Sealed by the app lock: never a try with an empty key.
                     if (sec.apiKey.isEmpty()) throw TnError.NeedsSignIn()
-                    TnAuth.loginApiKey(s, server.username, sec.apiKey)
+                    signIn.send(::refusal, ::isRefusal) { TnAuth.loginApiKey(s, server.username, sec.apiKey) }
                 }
                 AuthMethod.PASSWORD -> {
                     if (server.usesOtp || sec.password.isEmpty()) throw TnError.NeedsSignIn()
-                    TnAuth.loginPassword(s, server.username, sec.password)
+                    signIn.send(::refusal, ::isRefusal) { TnAuth.loginPassword(s, server.username, sec.password) }
                 }
             }
             if (result == LoginResult.OtpRequired) throw TnError.NeedsSignIn()

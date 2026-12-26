@@ -4,6 +4,16 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.29.4 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A sign-in that the server refused isn't sent again by itself.** After a wrong password or API key, TrueCtrl's pages and background checks kept sending it, and a server can block you after a few tries. Now TrueCtrl stops, says why, and shows "Sign in again" and "Retry". Retry, pulling a page down and opening the app each ask once more. When a background check finds it, one notification says that the checks have stopped.
+- **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and TrueCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into TrueCtrl.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+
 ## v0.29.3 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up TrueNAS server. A build like the released one, updated from 0.29.2 with the app lock on: the PIN and the server were kept, and a wrong PIN was refused; the lock was turned off and on again, with a restart after each. The configuration backup in such a build: an ordinary one arrived whole; with an earlier backup picked again and a server that refused, sent a web page or stopped halfway, that file stayed whole and TrueCtrl said that nothing was saved; a good answer replaced it completely; with a new file and a server that refused, no file was left. A test build with files damaged on purpose: with the lock file damaged in one place, the PIN kept working; with the settings or both lists of servers damaged, TrueCtrl said so, "Try again" worked once the files were good again, and "Start over" set the damaged files aside and kept the lock; with one list damaged, the server was still there; "Forgot PIN?" erased everything, with a made-up confirmation in place of the phone's screen lock; the copy of the configuration backup inside TrueCtrl was gone after saving and after a refusal, and one left behind was gone after a restart. Not tried: a real TrueNAS server, a real fingerprint or screen lock, a phone with full storage, the lock file damaged in both places, notifications that arrive while the settings can't be read, and removing the last server while damaged files are set aside.

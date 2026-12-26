@@ -74,8 +74,9 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             if (c.serverStore.secrets(server.id, wait = true).busy) continue
             val prev = CheckStore.read(applicationContext, server.id)
             val connection = c.sessions.backgroundConnection(server)
-            val outcome = runCatching { checker.check(server, connection, config, prev) }
+            val outcome = runCatching { checker.check(server, connection, config, prev) { c.refusedNotice.isRefused(server.id) } }
             connection.stop()
+            c.refusedNotice.tell(server.id) { Notifier.postRefused(applicationContext, server.id, server.name) }
             val result = outcome.getOrNull() ?: continue
             result.cancel.forEach { Notifier.cancel(applicationContext, it) }
             result.post.forEach { Notifier.post(applicationContext, it) }

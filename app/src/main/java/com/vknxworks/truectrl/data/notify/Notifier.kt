@@ -56,6 +56,13 @@ object Notifier {
 
     private fun idFor(key: String) = key.hashCode()
 
+    /** The server refused the saved sign-in. False: notifications aren't allowed. */
+    fun postRefused(context: Context, id: String, name: String): Boolean {
+        if (!canPost(context)) return false
+        post(context, Alert(RefusedNotice.key(id), null, Severity.WARNING, context.getString(R.string.nt_refused_title, name), context.getString(R.string.nt_refused_text)))
+        return true
+    }
+
     fun post(context: Context, alert: Alert, channel: String = channelFor(alert.severity)) {
         if (!canPost(context)) return
         val intent = Intent(context, MainActivity::class.java).apply {

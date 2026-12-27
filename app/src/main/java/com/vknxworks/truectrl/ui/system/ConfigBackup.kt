@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -67,7 +68,8 @@ fun ConfigBackupDialog(hostname: String, version: String, onDismiss: () -> Unit,
             var begun = false
             var own: File? = null
             val message = try {
-                // After such a new start the sign-in is there a moment later.
+                // After such a new start the app may still be locked: the sign-in is there a moment after the PIN, however long that takes.
+                snapshotFlow { !c.vault.enabled || AppLock.unlocked }.first { it }
                 withTimeoutOrNull(SIGN_IN_READ_MS) { c.sessions.active.filterNotNull().first() }
                 val part = withContext(Dispatchers.IO) { ConfigDownload.newFile(context) }.also { own = it }
                 val bytes = c.admin.downloadConfig(seed, keys, name, part)

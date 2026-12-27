@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +32,8 @@ import com.vknxworks.truectrl.ui.components.formatBytes
 import com.vknxworks.truectrl.ui.lock.AppLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -38,6 +41,7 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Saves TrueNAS's configuration backup to a file you pick. Asks what to include first: the
@@ -49,8 +53,9 @@ import java.util.Locale
 fun ConfigBackupDialog(hostname: String, version: String, onDismiss: () -> Unit, onDone: (String) -> Unit) {
     val context = LocalContext.current
     val c = context.container
-    var seed by remember { mutableStateOf(false) }
-    var keys by remember { mutableStateOf(false) }
+    // Kept when Android ends the app behind its file page: the file gets what you chose.
+    var seed by rememberSaveable { mutableStateOf(false) }
+    var keys by rememberSaveable { mutableStateOf(false) }
     var running by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -62,6 +67,8 @@ fun ConfigBackupDialog(hostname: String, version: String, onDismiss: () -> Unit,
             var begun = false
             var own: File? = null
             val message = try {
+                // After such a new start the sign-in is there a moment later.
+                withTimeoutOrNull(SIGN_IN_READ_MS) { c.sessions.active.filterNotNull().first() }
                 val part = withContext(Dispatchers.IO) { ConfigDownload.newFile(context) }.also { own = it }
                 val bytes = c.admin.downloadConfig(seed, keys, name, part)
                 withContext(Dispatchers.IO) {
@@ -118,6 +125,9 @@ fun ConfigBackupDialog(hostname: String, version: String, onDismiss: () -> Unit,
         dismissButton = { TextButton(enabled = !running, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/** How long a chosen file waits for the server's sign-in to be read. */
+private const val SIGN_IN_READ_MS = 15_000L
 
 /** "truenas-25.10.1-20261121-184500.tar": a tar when extras are included, otherwise the database file. */
 private fun fileName(hostname: String, version: String, tar: Boolean): String {

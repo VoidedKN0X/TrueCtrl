@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.system
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.vknxworks.truectrl.ui.components.CtrlDialog
 import com.vknxworks.truectrl.ui.components.CtrlTextField
 import android.content.Intent
@@ -108,7 +109,7 @@ fun SystemScreen() {
     var refreshing by remember { mutableStateOf(false) }
     var power by remember { mutableStateOf<Boolean?>(null) } // true = shut down, false = reboot
     var editVm by remember { mutableStateOf(false) }
-    var configBackup by remember { mutableStateOf(false) }
+    var configBackup by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
 
     PollWhileVisible(listOf(server?.id, access.generation), POLL_MS) {

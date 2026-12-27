@@ -16,6 +16,7 @@ Not checked on a phone yet.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - **The explanations in Settings and the lines under a name are no longer cut off** after three lines.
 - A long name of a setting isn't cut off after two lines any more with large text.
+- The configuration backup is saved also when Android ends TrueCtrl behind its file page, with the two choices you made. That could leave an empty file.
 
 ## v0.29.3 (2026-12-25)
 

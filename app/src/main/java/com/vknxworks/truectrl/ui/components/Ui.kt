@@ -362,7 +362,7 @@ fun GroupRow(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,
@@ -402,7 +402,7 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 4, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 // A switch's explanation is read before turning it on or off: never cut short (large text, long translations).
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)

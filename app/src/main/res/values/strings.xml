@@ -402,6 +402,7 @@
     <string name="polling_footer">Android runs background checks at most every 15 minutes, and can delay them to save battery. Each check opens its own short, read-only connection. Server unreachable and pool usage above your warning level can only come from these checks, so keep them on even with push.</string>
     <string name="check_now">Check now</string>
     <string name="check_started">Checking your servers…</string>
+    <string name="check_sign_in_first">Not checked: sign in to this Wi-Fi first.</string>
     <string name="last_check">Last check %1$s</string>
     <string name="last_check_never">Not checked yet</string>
     <string name="last_check_failed">Last check %1$s couldn\'t reach the server</string>

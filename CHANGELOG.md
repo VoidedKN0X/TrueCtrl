@@ -9,11 +9,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so your TrueNAS at home wasn't checked just then. The other side of it: on a Wi-Fi without internet, a server you reach through the internet can now be reported as not reachable. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there, and "Check now" says so.
 - **A sign-in that the server refused isn't sent again by itself.** After a wrong password or API key, TrueCtrl's pages and background checks kept sending it, and a server can block you after a few tries. Now TrueCtrl stops, says why, and shows "Sign in again" and "Retry". Retry, pulling a page down and opening the app each ask once more. When a background check finds it, one notification says that the checks have stopped.
 - **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and TrueCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into TrueCtrl.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - **The explanations in Settings and the lines under a name are no longer cut off** after three lines.
+- A long name of a setting isn't cut off after two lines any more with large text.
 
 ## v0.29.3 (2026-12-25)
 

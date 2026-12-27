@@ -120,8 +120,7 @@ fun DiskHealthSettings(settings: NotifySettings, canPost: Boolean, ensurePermiss
                 )
             }
             GroupRow(stringResource(R.string.dh_check_now), icon = Icons.Outlined.Refresh, onClick = {
-                DiskHealthWorker.runNow(context)
-                Toast.makeText(context, context.getString(R.string.check_started), Toast.LENGTH_SHORT).show()
+                checkNow(context, R.string.check_started) { DiskHealthWorker.runNow(context) }
             })
 
             GroupSwitch(

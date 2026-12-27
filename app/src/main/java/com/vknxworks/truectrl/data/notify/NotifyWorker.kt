@@ -2,11 +2,9 @@ package com.vknxworks.truectrl.data.notify
 
 import kotlinx.coroutines.flow.first
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -59,6 +57,8 @@ object CheckStore {
 class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        // Before you signed in there nothing can be reached, and that says nothing about the server.
+        if (CheckNetwork.asksToSignIn(applicationContext)) return Result.success()
         val c = applicationContext.container
         // What can't be read says nothing about what you chose or have: later again.
         if (c.serverStore.unreadable) return Result.retry()
@@ -90,8 +90,6 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         private const val ONCE = "truectrl-check-now"
         const val KEY_FORCE = "force"
 
-        private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
         /** Starts, changes or stops the periodic check to match [settings]. */
         fun schedule(context: Context, settings: NotifySettings) {
             val wm = WorkManager.getInstance(context)
@@ -100,7 +98,7 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 return
             }
             val request = PeriodicWorkRequestBuilder<NotifyWorker>(settings.intervalMinutes.toLong(), TimeUnit.MINUTES)
-                .setConstraints(constraints)
+                .setConstraints(CheckNetwork.constraints)
                 .addTag(PERIODIC)
                 .build()
             wm.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
@@ -109,7 +107,7 @@ class NotifyWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         /** One check now (from "Check now" or after a push), even when polling is off. */
         fun runNow(context: Context) {
             val request = OneTimeWorkRequestBuilder<NotifyWorker>()
-                .setConstraints(constraints)
+                .setConstraints(CheckNetwork.constraints)
                 .setInputData(workDataOf(KEY_FORCE to true))
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(ONCE, ExistingWorkPolicy.REPLACE, request)

@@ -339,6 +339,7 @@
     <string name="polling_footer">Android voert achtergrondcontroles hoogstens om de 15 minuten uit en kan ze uitstellen om batterij te sparen. Elke controle opent haar eigen korte verbinding die alleen leest. Dat een server onbereikbaar is of dat een pool boven je waarschuwingsniveau zit, kan alleen uit deze controles komen. Laat ze dus aan, ook met push.</string>
     <string name="check_now">Nu controleren</string>
     <string name="check_started">Je servers worden gecontroleerd…</string>
+    <string name="check_sign_in_first">Niet gecontroleerd: meld je eerst aan bij deze wifi.</string>
     <string name="last_check">Laatste controle %1$s</string>
     <string name="last_check_never">Nog niet gecontroleerd</string>
     <string name="last_check_failed">De laatste controle %1$s kon de server niet bereiken</string>

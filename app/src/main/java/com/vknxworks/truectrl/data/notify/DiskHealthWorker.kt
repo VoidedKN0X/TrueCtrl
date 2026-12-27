@@ -1,11 +1,9 @@
 package com.vknxworks.truectrl.data.notify
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -62,6 +60,8 @@ object DiskHealthStore {
 class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        // Before you signed in there nothing can be reached, and that says nothing about the server.
+        if (CheckNetwork.asksToSignIn(applicationContext)) return Result.success()
         val c = applicationContext.container
         // What can't be read says nothing about what you chose or have: later again.
         if (c.serverStore.unreadable) return Result.retry()
@@ -114,8 +114,6 @@ class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWo
         private const val PERIODIC = "truectrl-disk-health"
         private const val ONCE = "truectrl-disk-health-now"
 
-        private val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
         fun notificationKey(server: Server, findingKey: String) = "${server.id}:disk:$findingKey"
 
         /** One finding as a sentence, for the notification and the ntfy message. */
@@ -151,7 +149,7 @@ class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWo
                 return
             }
             val request = PeriodicWorkRequestBuilder<DiskHealthWorker>(settings.diskHealthMinutes.toLong(), TimeUnit.MINUTES)
-                .setConstraints(constraints)
+                .setConstraints(CheckNetwork.constraints)
                 .addTag(PERIODIC)
                 .build()
             wm.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, request)
@@ -160,7 +158,7 @@ class DiskHealthWorker(context: Context, params: WorkerParameters) : CoroutineWo
         /** One check now ("Check disks now"), even when the periodic check is off. */
         fun runNow(context: Context) {
             val request = OneTimeWorkRequestBuilder<DiskHealthWorker>()
-                .setConstraints(constraints)
+                .setConstraints(CheckNetwork.constraints)
                 .setInputData(androidx.work.workDataOf(NotifyWorker.KEY_FORCE to true))
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(ONCE, ExistingWorkPolicy.REPLACE, request)

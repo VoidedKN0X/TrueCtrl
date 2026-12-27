@@ -28,6 +28,12 @@ import com.vknxworks.truectrl.ui.components.LocalUnderLock
 import com.vknxworks.truectrl.ui.components.ScreenPrivacy
 import com.vknxworks.truectrl.ui.components.WindowPrivacy
 
+/**
+ * Whether this process has shown the app before. Opened from the recent apps after Android ended it, the app comes back
+ * with its saved state: that is opening it too, turning the phone isn't.
+ */
+private var openedBefore = false
+
 class MainActivity : ComponentActivity() {
     private val handledIntents = HandledIntents()
 
@@ -45,7 +51,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The app was opened: a sign-in the server refused may be sent once more.
-        if (savedInstanceState == null) container.sessions.newStart()
+        if (savedInstanceState == null || !openedBefore) container.sessions.newStart()
+        openedBefore = true
         // An app shortcut; not again when the activity is recreated.
         if (handledIntents.shouldTake(savedInstanceState, intent)) {
             handledIntents.taken(intent)

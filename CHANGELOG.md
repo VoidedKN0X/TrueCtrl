@@ -4,16 +4,22 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v0.29.4 (2026-12-27)
+## v0.29.4 (2026-12-28)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up TrueNAS on a computer and test builds shrunk like the released one, without a crash of TrueCtrl.
+
+On a Samsung Galaxy S9: the update from 0.29.3 with the app lock on, where the PIN and the server were kept, also after a restart; a wrong PIN, the PIN page on its side in English, German and Dutch, Cancel and Back while the lock is saved, and the lock off and on again. A refused sign-in while TrueCtrl was closed: one sign-in and one notification, then three more checks without a request; opening the app asked once, and Retry once more; after the right answer, and after the right password was saved, the notification was gone and the checks went on. A proxy's sign-in page in between stopped nothing. Removing the server took the notification away. The configuration backup: written whole when Android ended TrueCtrl behind its file page, also with the PIN given 25 seconds later, and of the right one of two servers; when a made-up storage app refused, TrueCtrl said so, left no file, and an earlier file stayed as it was. The settings file the same way, except over an earlier one. The settings with large text, in English and German.
+
+On an Android emulator: background checks without internet, and none behind a Wi-Fi's sign-in page, where "Check now" said so.
+
+**Not tried:** a real TrueNAS, a real fingerprint, and a phone that is really full.
 
 ### Fixed
 - **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so your TrueNAS at home wasn't checked just then. The other side of it: on a Wi-Fi without internet, a server you reach through the internet can now be reported as not reachable. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there, and "Check now" says so.
-- **A sign-in that the server refused isn't sent again by itself.** After a wrong password or API key, TrueCtrl's pages and background checks kept sending it, and a server can block you after a few tries. Now TrueCtrl stops, says why, and shows "Sign in again" and "Retry". Retry, pulling a page down and opening the app each ask once more. When a background check finds it, one notification says that the checks have stopped.
+- **A sign-in that the server refused isn't sent again by itself.** After a wrong password or API key, TrueCtrl's pages and background checks kept sending it, and a server can block you after a few tries. Now TrueCtrl stops, says why, and shows "Sign in again" and "Retry". Retry, pulling one of the five main pages down and opening the app each ask once more. When a background check finds it, one notification says that the checks have stopped.
 - **A sign-in can't stay locked when you turn the app lock off.** Each saved sign-in was read twice; if the phone's secure storage failed just at the second reading, it stayed encrypted with the lock that was going, and TrueCtrl would have asked you to sign in again. Found by reading the code, not seen on a phone.
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into TrueCtrl.
-- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it. In 0.29.3, a tap on Cancel while turning the lock off was being saved cancelled it: the lock stayed on, and nothing was lost.
 - **The explanations in Settings and the lines under a name are no longer cut off** after three lines.
 - A long name of a setting isn't cut off after two lines any more with large text.
 - The configuration backup is saved also when Android ends TrueCtrl behind its file page, with the two choices you made. That could leave an empty file.

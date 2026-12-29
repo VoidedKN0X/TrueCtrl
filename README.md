@@ -36,6 +36,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **App shortcuts** (hold the app icon): Alerts, Storage and Apps
 - **Several servers**, signed in with an API key or a password (two-factor codes work too), with a list of what each sign-in is allowed to do
 - **Settings file**: export your settings (never keys, passwords or trusted certificates) to a file and import them again, with a list of what will change before anything does
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 - **English, Dutch, French and German**: the app follows your phone's language (or pick one for TrueCtrl alone under Android's Settings › Apps › TrueCtrl › Language)
 - **Works offline**: the last known state stays on screen, marked as out of date, when TrueNAS can't be reached
 - **Safe by design**: read-only mode that blocks every change at the connection level, confirmations for anything disruptive (typing the dataset path or hostname for the most dangerous ones), certificate pinning, an optional [app lock](#app-lock) with its own PIN and fingerprint unlock that keeps your saved sign-ins encrypted while locked, **Hide in screenshots** and **Hide in recent apps** switches, screenshots always blocked wherever you type keys, passwords, passphrases or use the shell, API keys and passwords encrypted with the Android Keystore, and dataset passphrases that are never saved
@@ -247,8 +248,6 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 
 TrueCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). Starring the repo and [reporting bugs](https://github.com/VoidedKN0X/TrueCtrl/issues/new/choose) helps too: pick **Bug report** or **Feature request** and fill in the form.
 
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
-
 In the app, the **About** section at the bottom of the **You** page (tap your profile picture) has **Support TrueCtrl** and **Report a bug** rows that open these pages.
 
 ## The Ctrl series
@@ -316,4 +315,4 @@ TrueCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VK
 
 TrueCtrl is an independent app and isn't made by or affiliated with iXsystems or the TrueNAS project.
 
-The [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) font is licensed under the SIL Open Font License 1.1; see `app/src/main/assets/licenses/`. The shell uses [xterm.js](https://xtermjs.org) (MIT licence, see `app/src/main/assets/xterm/LICENSE`).
+The app uses your phone's own fonts; none are bundled. The shell uses [xterm.js](https://xtermjs.org) (MIT licence, see `app/src/main/assets/xterm/LICENSE`).

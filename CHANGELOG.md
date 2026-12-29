@@ -4,6 +4,15 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.29.5 (2026-12-29)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Quick input no longer arrives twice in the shell.** A word that came in with its space, as some keyboards and paste tools send it, could reach the server double. Found by reading the code; not seen in 0.29.4.
+- With the phone on its side, a question's title scrolls along with its words, and the question is wider. With large text the title could leave no room for the words. Long buttons stand under each other.
+- The notice about settings that can't be read looks like TrueCtrl's other questions.
+
 ## v0.29.4 (2026-12-28)
 
 Checked before this release was published, with a made-up TrueNAS on a computer and test builds shrunk like the released one, without a crash of TrueCtrl.

@@ -1,4 +1,12 @@
 package com.vknxworks.truectrl.ui.components
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.unit.sp
 import com.vknxworks.truectrl.ui.theme.IslandShapes
 import com.vknxworks.truectrl.ui.theme.islandToggle
@@ -407,22 +415,47 @@ fun CtrlDialog(
     // A dialog is its own window, drawn above the lock screen: hidden while the app is locked, and
     // shown again (still open) after unlocking.
     if (LocalUnderLock.current) return
+    // In a low window (a phone on its side) icon, title and text scroll together: with large text the title alone left no room for the text.
+    val low = text != null && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    // Wider on a low screen: more of the text is in sight, and a button's words stay together.
+    val room = if (!low) properties else DialogProperties(
+        dismissOnBackPress = properties.dismissOnBackPress,
+        dismissOnClickOutside = properties.dismissOnClickOutside,
+        securePolicy = properties.securePolicy,
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = properties.decorFitsSystemWindows,
+    )
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
-        modifier = modifier.border(1.dp, CtrlColors.CardBorder, CtrlShapes.Dialog),
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
+        confirmButton = {
+            // Under each other when they don't fit beside each other. Material's own row lets a button of two lines touch the next.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
+                dismissButton?.invoke()
+                confirmButton()
+            }
+        },
+        modifier = (if (low) modifier.padding(horizontal = 16.dp) else modifier).border(1.dp, CtrlColors.CardBorder, CtrlShapes.Dialog),
+        icon = icon.takeUnless { low },
+        title = title.takeUnless { low },
+        text = if (low) ({ AllScrolls(icon, title, text) }) else text,
         shape = CtrlShapes.Dialog,
         containerColor = CtrlColors.Surface,
         iconContentColor = CtrlColors.AccentText,
         titleContentColor = CtrlColors.Text,
         textContentColor = CtrlColors.Muted,
         tonalElevation = 0.dp,
-        properties = properties,
+        properties = room,
     )
+}
+
+@Composable
+private fun AllScrolls(icon: (@Composable () -> Unit)?, title: (@Composable () -> Unit)?, text: (@Composable () -> Unit)?) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = if (icon != null) Alignment.CenterHorizontally else Alignment.Start) {
+        icon?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.AccentText, it) }
+        title?.let { CompositionLocalProvider(LocalContentColor provides CtrlColors.Text) { ProvideTextStyle(MaterialTheme.typography.headlineSmall, it) } }
+        // The text can hold a part that scrolls by itself. That needs a limit, and this one is never reached.
+        Box(Modifier.heightIn(max = 4000.dp)) { text?.invoke() }
+    }
 }
 
 /** Progress bar: 6dp tall, 3dp corners, light fill on a dark track. Null [progress] is indeterminate. */

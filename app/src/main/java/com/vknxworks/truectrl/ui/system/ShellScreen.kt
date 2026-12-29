@@ -64,9 +64,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -107,6 +109,7 @@ import com.vknxworks.truectrl.ui.components.LocalUnderLock
 import com.vknxworks.truectrl.ui.components.SecureWindow
 import com.vknxworks.truectrl.ui.components.errorMessage
 import com.vknxworks.truectrl.ui.nav.LocalNavigator
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -116,7 +119,7 @@ private const val ASSET_HOST = "https://appassets.androidplatform.net"
 
 private enum class ShellState { CONNECTING, CONNECTED, CLOSED, FAILED }
 
-/** What the hidden keyboard field always holds, so Backspace always has something to delete. */
+/** What the hidden keyboard field starts with, so Backspace always has something to delete. */
 private const val KEYBOARD_SENTINEL = "                                "
 
 private val TERMINAL_KEYS = mapOf(
@@ -175,7 +178,11 @@ private fun ShellContent() {
     var fontSize by remember { mutableIntStateOf(13) }
     var landscape by remember { mutableStateOf(false) }
     var webView by remember { mutableStateOf<WebView?>(null) }
-    var input by remember { mutableStateOf(TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))) }
+    // Never the same: also when it was the filler text already, the field is drawn again and gets it back.
+    var input by remember { mutableStateOf(TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length)), neverEqualPolicy()) }
+    val typedText = remember { TypedText(KEYBOARD_SENTINEL) }
+    // A key went out while a word was still being put together: the field lets go of it once it's sent.
+    val letGoLater = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val imeVisible = WindowInsets.isImeVisible
@@ -286,20 +293,42 @@ private fun ShellContent() {
 
     LaunchedEffect(state) { if (state == ShellState.CONNECTED) showKeyboard() }
 
+    // What was typed (a password too) stays in the field only while you type.
+    LaunchedEffect(input, imeVisible, state) {
+        val open = state == ShellState.CONNECTED
+        // A word being put together is left alone until it's done.
+        if (input.text == KEYBOARD_SENTINEL || (open && input.composition != null)) return@LaunchedEffect
+        if (open && imeVisible) delay(1500)
+        input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
+    }
+
     /** The phone keyboard types into a hidden field; what it adds is sent, what it removes is Backspace. */
     fun onInput(value: TextFieldValue) {
-        val old = KEYBOARD_SENTINEL
-        val new = value.text
-        if (value.composition != null && new.startsWith(old)) {
+        val change = typedText.changed(value.text, composing = value.composition != null)
+        if (change == null) {
+            // Still composing (some keyboards do even for password fields): wait for the committed text.
             input = value
             return
         }
-        val common = old.commonPrefixWith(new).length
-        val removed = old.length - common
-        val added = new.substring(common)
-        if (removed > 0) js("pcBackspace($removed)")
-        if (added.isNotEmpty()) js("pcInput(${JSONObject.quote(added)})")
-        input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
+        val mods = ctrl || alt
+        if (change.takenBack > 0) js("pcBackspace(${change.takenBack})")
+        if (change.added.isNotEmpty()) js("pcInput(${JSONObject.quote(change.added)})")
+        input = when {
+            // After Enter, or a letter with Ctrl or Alt, the word before it can't be replaced either.
+            typedText.worn(value.text) || letGoLater.getAndSet(false) || mods || '\n' in change.added -> TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
+            // The server's cursor doesn't follow this one: typing always goes on at the end.
+            value.composition == null -> TextFieldValue(value.text, TextRange(value.text.length))
+            else -> value
+        }
+    }
+
+    /**
+     * Something went to the server past the field (a key, a paste), so the cursor there may be elsewhere now. The
+     * keyboard must not replace a word it typed before that: the Backspaces would hit something else.
+     */
+    fun letGo() {
+        if (input.composition != null) letGoLater.set(true)
+        else if (input.text != KEYBOARD_SENTINEL) input = TextFieldValue(KEYBOARD_SENTINEL, TextRange(KEYBOARD_SENTINEL.length))
     }
 
     fun onHardwareKey(event: KeyEvent): Boolean {
@@ -321,6 +350,7 @@ private fun ShellContent() {
             else -> null
         } ?: return false
         js("pcKey(${JSONObject.quote(seq)})")
+        letGo()
         return true
     }
 
@@ -449,6 +479,9 @@ private fun ShellContent() {
                     .focusRequester(focus)
                     .onPreviewKeyEvent(::onHardwareKey),
             )
+            // Drawn: the field holds this again. Until then it held what was typed.
+            val drawn = input
+            SideEffect { if (drawn.text == KEYBOARD_SENTINEL && drawn.composition == null) typedText.cleared() }
             when (state) {
                 ShellState.CONNECTING -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 ShellState.CLOSED, ShellState.FAILED -> Surface(
@@ -472,7 +505,7 @@ private fun ShellContent() {
             keyboardShown = imeVisible,
             onCtrl = { ctrl = !ctrl; js("pcSetMods($ctrl, $alt)") },
             onAlt = { alt = !alt; js("pcSetMods($ctrl, $alt)") },
-            onKey = { seq -> js("pcKey(${JSONObject.quote(seq)})") },
+            onKey = { seq -> js("pcKey(${JSONObject.quote(seq)})"); letGo() },
             onKeyboard = { if (imeVisible) keyboard?.hide() else showKeyboard() },
             onPaste = {
                 val text = context.getSystemService(ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
@@ -481,6 +514,7 @@ private fun ShellContent() {
                     Toast.makeText(context, context.getString(R.string.paste_empty), Toast.LENGTH_SHORT).show()
                 } else {
                     js("pcPaste(${JSONObject.quote(text)})")
+                    letGo()
                 }
             },
         )

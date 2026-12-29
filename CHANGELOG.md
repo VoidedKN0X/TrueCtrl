@@ -6,11 +6,11 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.29.5 (2026-12-29)
 
-Not checked on a phone yet.
+Checked before this release was published, with a stand-in for a TrueNAS server. On a Samsung Galaxy S9: the update from 0.29.4 with the PIN and a login, a wrong PIN, the PIN page on its side, turning the lock off and on, and a restart; the five main pages; an app started and stopped; the shell with quick input, several pasted lines, words that the keyboard puts together or replaces, the phone turned, and the app lock coming on while it was open; "Retry" after a refused sign-in; a question on its side in German. On an Android emulator: the questions about starting over and about a forgotten PIN with the largest text, on their side and upright. **Not tried:** a real TrueNAS server, a real fingerprint or screen lock, and a phone with a separate security chip.
 
 ### Fixed
-- **Quick input no longer arrives twice in the shell.** A word that came in with its space, as some keyboards and paste tools send it, could reach the server double. Found by reading the code; not seen in 0.29.4.
-- With the phone on its side, a question's title scrolls along with its words, and the question is wider. With large text the title could leave no room for the words. Long buttons stand under each other.
+- **Quick input arrives whole in the shell, and once.** What the keyboard gave right after each other could reach the shell double or not at all: "ls" and a space became "lsls ". On a Galaxy S9, with letters 8 to 20 milliseconds apart, 0.29.4 got none of 12 lines right and this version all 12; a word with its space 2 to 47 milliseconds after it, 7 of 16 and all 16. About one and a half seconds after you stop typing, the keyboard field starts afresh. A letter that falls into just that moment, some hundredths of a second, can still get lost.
+- **Every question can be read to its end with large text.** Upright, the end could be out of reach: "Uninstall" didn't show that the data can't be brought back, nor the field where you type the app's name. With large text or the phone on its side, title and words now scroll together and the question is wider. Long buttons stand under each other.
 - The notice about settings that can't be read looks like TrueCtrl's other questions.
 
 ## v0.29.4 (2026-12-28)

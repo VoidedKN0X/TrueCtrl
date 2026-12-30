@@ -95,7 +95,7 @@ fun CtrlWordmark(modifier: Modifier = Modifier) {
 /** A section label: JetBrains Mono 11sp, upper case, wide tracking, muted. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, style = CtrlType.Label, color = color, modifier = modifier, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
 }
 
 /** A section heading row: title on the left, an optional mono readout on the right. */
@@ -212,9 +212,9 @@ fun CtrlListRow(
                 Text(leading, style = CtrlType.Mono, color = CtrlColors.Muted, modifier = Modifier.width(44.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Mono.fontSize * 0.6f, maxFontSize = CtrlType.Mono.fontSize, stepSize = 1.sp))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                 }
             }
             if (status != null) {

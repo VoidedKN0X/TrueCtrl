@@ -81,7 +81,7 @@ fun CronScreen() {
         menu?.let { j ->
             CtrlSheet(onDismissRequest = { menu = null }) {
                 SheetTitle(cronName(j))
-                Column(Modifier.navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
                     if (canRun) {
                         SheetAction(stringResource(R.string.cron_run), stringResource(R.string.cron_run_sub)) {
                             menu = null

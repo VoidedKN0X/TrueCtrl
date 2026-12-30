@@ -1,4 +1,5 @@
 package com.vknxworks.truectrl.ui.system
+import com.vknxworks.truectrl.ui.components.textLines
 import com.vknxworks.truectrl.ui.components.NoAutofill
 
 import com.vknxworks.truectrl.ui.theme.pulseBackground
@@ -437,7 +438,7 @@ private fun ShellContent() {
                 stringResource(R.string.shell_title_on, server?.name.orEmpty()),
                 style = MaterialTheme.typography.titleMedium,
                 color = white,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
@@ -567,5 +568,5 @@ private fun KeyButton(label: String, onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.heightIn(min = 40.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-    ) { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    ) { Text(label, style = MaterialTheme.typography.labelLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) }
 }

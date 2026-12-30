@@ -4,6 +4,15 @@ What changed in each TrueCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.29.6 (2026-12-30)
+
+CHECKED
+
+### Fixed
+- **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row.**
+- With large text, titles, names, settings and buttons get more lines instead of ending in dots.
+- The bars at the top and bottom of the screen keep readable icons while a list or menu is open.
+
 ## v0.29.5 (2026-12-29)
 
 Checked before this release was published, with a stand-in for a TrueNAS server. On a Samsung Galaxy S9: the update from 0.29.4 with the PIN and a login, a wrong PIN, the PIN page on its side, turning the lock off and on, and a restart; the five main pages; an app started and stopped; the shell with quick input, several pasted lines, words that the keyboard puts together or replaces, the phone turned, and the app lock coming on while it was open; "Retry" after a refused sign-in; the question before uninstalling an app, in German with large text, upright and on its side. On an Android emulator, in German with large text and some of them with the largest: the questions about starting over, a forgotten PIN, uninstalling, updating and stopping an app, a certificate that is new or has changed, going back to an earlier version, an alert, a new dataset, its size limit, and importing settings. **Not tried:** a real TrueNAS server, a real fingerprint or screen lock, and a phone with a separate security chip.

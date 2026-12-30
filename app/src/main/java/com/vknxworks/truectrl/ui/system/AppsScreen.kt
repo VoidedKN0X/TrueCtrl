@@ -236,7 +236,7 @@ fun AppsScreen() {
     val app = apps?.firstOrNull { it.name == sheetFor }
     if (app != null) {
         CtrlSheet(onDismissRequest = { sheetFor = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
                 Text(app.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
                 Text(
                     listOfNotNull(stateLabel(app.state), app.version.ifBlank { null }).joinToString("  ·  "),

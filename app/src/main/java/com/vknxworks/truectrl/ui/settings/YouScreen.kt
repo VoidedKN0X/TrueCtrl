@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.settings
 
+import com.vknxworks.truectrl.ui.components.textLines
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.BugReport
@@ -118,13 +119,13 @@ fun YouScreen() {
                         server?.name ?: stringResource(R.string.you_not_connected),
                         style = MaterialTheme.typography.headlineSmall,
                         color = CtrlColors.Text,
-                        maxLines = 2,
+                        maxLines = textLines(2),
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (server == null) {
                         Text(stringResource(R.string.you_not_connected_body), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)
                     } else {
-                        Text(server.host, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(server.host, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         val meta = listOfNotNull(
                             (access.capabilities?.version?.label ?: server.tnVersion).takeIf { it.isNotBlank() }?.let { stringResource(R.string.tn_version, it) },
                             authSummary(server),

@@ -94,7 +94,7 @@ fun BootEnvsScreen() {
         menu?.let { e ->
             CtrlSheet(onDismissRequest = { menu = null }) {
                 SheetTitle(e.id)
-                Column(Modifier.navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
                     if (canActivate && e.canActivate && !e.activated) {
                         SheetAction(stringResource(R.string.bootenv_activate), stringResource(R.string.bootenv_activate_sub)) {
                             menu = null

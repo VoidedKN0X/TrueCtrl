@@ -126,7 +126,7 @@ fun GuestsScreen() {
         menu?.let { g ->
             CtrlSheet(onDismissRequest = { menu = null }) {
                 SheetTitle(g.name)
-                Column(Modifier.navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
                     if (!g.running) {
                         SheetAction(stringResource(R.string.guest_start)) {
                             menu = null

@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.system
 
+import com.vknxworks.truectrl.ui.components.textLines
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -257,7 +258,7 @@ fun CatalogAppScreen(name: String, train: String) {
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(app.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(app.title, style = MaterialTheme.typography.titleLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(app.appVersion, app.train, if (app.installed) stringResource(R.string.catalog_installed) else null).joinToString("  ·  "),
                         style = MaterialTheme.typography.bodySmall,

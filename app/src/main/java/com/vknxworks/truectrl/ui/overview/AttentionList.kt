@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.overview
 
+import com.vknxworks.truectrl.ui.components.textLines
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -183,9 +184,9 @@ private fun AttentionRow(item: AttentionItem, onOpen: (AttentionTarget) -> Unit)
         SeverityIcon(item.severity)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title(item), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title(item), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
             detail(item)?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
             }
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(20.dp), tint = CtrlColors.Muted)

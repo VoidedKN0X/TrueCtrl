@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.overview
 
+import com.vknxworks.truectrl.ui.components.textLines
 import com.vknxworks.truectrl.ui.components.CtrlDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -171,7 +172,7 @@ private fun AlertRow(alert: AlertInfo, onClick: () -> Unit) {
                 text,
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (alert.dismissed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                maxLines = 3,
+                maxLines = textLines(3),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

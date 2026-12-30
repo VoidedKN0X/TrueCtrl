@@ -250,6 +250,7 @@ private fun DiskFacts(
                     stringResource(R.string.disk_serial),
                     if (showSerial) d.serial else shortSerial(d.serial),
                     onClick = onToggleSerial,
+                    wordButton = true,
                     trailing = { TextButton(onClick = onToggleSerial) { Text(stringResource(if (showSerial) R.string.hide_secret else R.string.show_secret)) } },
                 )
             }

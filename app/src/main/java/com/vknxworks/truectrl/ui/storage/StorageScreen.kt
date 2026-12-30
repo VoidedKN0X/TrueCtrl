@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.storage
 
+import com.vknxworks.truectrl.ui.components.textLines
 import androidx.compose.ui.graphics.Color
 import com.vknxworks.truectrl.ui.theme.CtrlShapes
 import com.vknxworks.truectrl.ui.theme.CtrlColors
@@ -245,7 +246,7 @@ private fun PoolCard(pool: PoolDetail, warn: Int, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Dot(if (info.isOnline && !info.healthy) zfsColor("DEGRADED") else zfsColor(info.status), 12.dp)
                 Spacer(Modifier.width(10.dp))
-                Text(info.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(info.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 Text(
                     if (info.isOnline && info.healthy) stringResource(R.string.pool_healthy) else info.status,
                     style = MaterialTheme.typography.labelLarge,
@@ -288,7 +289,7 @@ private fun DiskRow(d: DiskInfo, temp: Double?, onClick: () -> Unit) {
             Text(
                 listOf(d.name, d.model).filter { it.isNotBlank() }.joinToString("  ·  "),
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

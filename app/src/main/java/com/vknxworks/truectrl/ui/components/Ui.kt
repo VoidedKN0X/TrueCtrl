@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -129,7 +130,7 @@ fun ScreenTopBar(
             title,
             style = MaterialTheme.typography.titleLarge,
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -165,7 +166,7 @@ fun TabTitle(
     Column(modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 10.dp)) {
         CtrlTopBar(showProfile = showProfile, trailing = trailing)
         Spacer(Modifier.height(2.dp))
-        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -212,6 +213,10 @@ fun ProfileButton() {
         }
     }
 }
+
+/** How many lines a name or detail in a list may take: two more with large text, where each line holds only a few words. */
+@Composable
+internal fun textLines(normal: Int): Int = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) normal + 2 else normal
 
 // ---------- Grouped lists (settings, account, detail pages) ----------
 
@@ -344,8 +349,11 @@ fun GroupRow(
     titleColor: Color = CtrlColors.Text,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    /** [trailing] is a button with a word: with large text it stands under the text, which would get no room beside it. */
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val below = wordButton && LocalDensity.current.fontScale >= 1.3f
     Row(
         Modifier
             .fillMaxWidth()
@@ -362,19 +370,20 @@ fun GroupRow(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = titleColor, maxLines = 6, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
                     // Also names and texts from the server, so not without a limit.
-                    maxLines = 12,
+                    maxLines = 10,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (below) trailing?.invoke()
         }
-        if (trailing != null) {
+        if (trailing != null && !below) {
             Spacer(Modifier.width(12.dp))
             trailing()
         } else if (showChevron) {
@@ -402,7 +411,7 @@ fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon:
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = CtrlColors.Text, maxLines = textLines(4), overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 // A switch's explanation is read before turning it on or off: never cut short (large text, long translations).
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
@@ -476,7 +485,7 @@ fun PillButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -504,8 +513,20 @@ fun CtrlSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.() 
                     .background(CtrlColors.ControlBorder),
             )
         },
-        content = content,
+        content = { SheetBars(); content() },
     )
+}
+
+/** A sheet is a window of its own, and Material sets the colour of its status bar letters only once: they follow a change between light and dark here. */
+@Composable
+internal fun SheetBars() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val dark = com.vknxworks.truectrl.ui.theme.LocalCtrlColors.current.isDark
+    androidx.compose.runtime.SideEffect {
+        (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window?.let { w ->
+            androidx.core.view.WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+        }
+    }
 }
 
 // ---------- Empty states ----------

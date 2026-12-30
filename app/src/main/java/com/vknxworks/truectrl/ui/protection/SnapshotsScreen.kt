@@ -1,5 +1,8 @@
 package com.vknxworks.truectrl.ui.protection
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.truectrl.ui.components.textLines
 import com.vknxworks.truectrl.ui.theme.CtrlColors
 import com.vknxworks.truectrl.ui.components.CtrlSheet
 import com.vknxworks.truectrl.ui.components.CtrlDialog
@@ -281,7 +284,7 @@ fun SnapshotsScreen(initialDataset: String?) {
                                             Spacer(Modifier.width(8.dp))
                                         }
                                         Column(Modifier.weight(1f)) {
-                                            Text(s.name, style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                            Text(s.name, style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                                             Text(
                                                 listOfNotNull(
                                                     s.createdMs?.let { relativeTime(it) },
@@ -309,7 +312,7 @@ fun SnapshotsScreen(initialDataset: String?) {
         val list = snaps.orEmpty()
         val newer = list.count { (it.createdMs ?: 0) > (s.createdMs ?: 0) }
         CtrlSheet(onDismissRequest = { sheetFor = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
                 Text(s.name, style = MaterialTheme.typography.titleMedium, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(horizontal = 24.dp))
                 Text(
                     listOfNotNull(

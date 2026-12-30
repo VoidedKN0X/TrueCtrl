@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.overview
 
+import com.vknxworks.truectrl.ui.components.textLines
 import com.vknxworks.truectrl.ui.theme.CtrlHeroRing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -187,7 +188,7 @@ private fun Headline(info: SystemInfo?, serverName: String, live: Boolean) {
             info?.hostname?.takeIf { it.isNotBlank() } ?: serverName.ifBlank { stringResource(R.string.system_title) },
             style = MaterialTheme.typography.displayLarge,
             color = CtrlColors.Text,
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
         )
         if (info != null) {
@@ -197,7 +198,7 @@ private fun Headline(info: SystemInfo?, serverName: String, live: Boolean) {
                 info.version.takeIf { it.isNotBlank() }?.removePrefix("TrueNAS-"),
                 if (info.uptimeSeconds > 0) stringResource(R.string.overview_uptime_short, formatUptime(up)) else null,
             ).joinToString(" · ")
-            if (meta.isNotBlank()) Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (meta.isNotBlank()) Text(meta, style = CtrlType.Mono, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -243,7 +244,7 @@ private fun SystemCard(
                 Text(stringResource(R.string.live_waiting), style = CtrlType.Mono, color = CtrlColors.Text)
             }
             if (info != null && info.model.isNotBlank()) {
-                Text(info.model, style = CtrlType.Mono, color = CtrlColors.Text.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(info.model, style = CtrlType.Mono, color = CtrlColors.Text.copy(alpha = 0.72f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
         }
 

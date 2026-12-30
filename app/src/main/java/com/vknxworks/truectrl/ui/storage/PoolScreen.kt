@@ -1,5 +1,6 @@
 package com.vknxworks.truectrl.ui.storage
 
+import com.vknxworks.truectrl.ui.components.textLines
 import androidx.compose.ui.graphics.Color
 import com.vknxworks.truectrl.ui.theme.CtrlShapes
 import com.vknxworks.truectrl.ui.theme.CtrlColors
@@ -245,7 +246,7 @@ fun PoolScreen(poolId: Int) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
-            Column(Modifier.navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp, bottom = 16.dp)) {
                 if (!canReplace && !(canOffline && d.status == "ONLINE") && !(canOnline && d.status == "OFFLINE")) {
                     Text(
                         stringResource(R.string.disk_actions_none),
@@ -545,7 +546,7 @@ private fun DiskLine(d: Vdev, indent: Boolean, onMenu: ((Vdev) -> Unit)?, onDisk
         Dot(zfsColor(d.status), 8.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(disk ?: d.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(disk ?: d.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOf(
                     d.status,

@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.29.6 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with test copies that can't use the internet and a made-up server on a computer, and without a crash of TrueCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: updated from 0.29.5 with the app lock on, where the PIN and the sign-in were kept; typing in the shell after turning the page; the app lock turned off and on again, each with a restart; pages at the largest text upright, and on their side at the largest and at the normal text. **On an Android emulator,** with copies that measure every page: German and French at the largest text upright, German on its side at the largest and at the normal text, with the menus, lists and questions open; and once a changed setting brought back from an exported file. **Not tried:** a real TrueNAS server and a real finger.
 
 ### Fixed
 - **A disk's graphs can show the last month with large text too.** "Month" had no room on the line and couldn't be tapped.

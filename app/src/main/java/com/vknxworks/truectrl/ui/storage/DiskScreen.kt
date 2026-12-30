@@ -6,6 +6,7 @@ import com.vknxworks.truectrl.ui.theme.CtrlShapes
 import com.vknxworks.truectrl.ui.components.CtrlOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -111,7 +112,8 @@ fun DiskScreen(name: String) {
 
                 Group(stringResource(R.string.disk_graphs)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // In a Row the last one got no room at large text.
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             GraphRange.entries.forEach { r ->
                                 FilterChip(
                                     selected = r == range,

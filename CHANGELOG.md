@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 CHECKED
 
 ### Fixed
+- **A disk's graphs can show the last month with large text too.** "Month" had no room on the line and couldn't be tapped.
 - **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row.**
 - With large text, titles, names, settings and buttons get more lines instead of ending in dots.
 - The bars at the top and bottom of the screen keep readable icons while a list or menu is open.

@@ -78,6 +78,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -294,6 +295,21 @@ private fun ShellContent() {
 
     LaunchedEffect(state) { if (state == ShellState.CONNECTED) showKeyboard() }
 
+    // Rotate takes the focus from the typing field. With a hardware keyboard the next letters then went nowhere, and
+    // Enter could press the bar's Back button, which ends the session.
+    var fieldFocused by remember { mutableStateOf(false) }
+    var typingBeforeTurn by remember { mutableStateOf(false) }
+    var keyboardBeforeTurn by remember { mutableStateOf(false) }
+    LaunchedEffect(androidx.compose.ui.platform.LocalConfiguration.current.orientation) {
+        if (!typingBeforeTurn) return@LaunchedEffect
+        kotlinx.coroutines.delay(300)
+        typingBeforeTurn = false
+        if (state == ShellState.CONNECTED && !fieldFocused) {
+            runCatching { focus.requestFocus() }
+            if (!keyboardBeforeTurn) keyboard?.hide()
+        }
+    }
+
     // What was typed (a password too) stays in the field only while you type.
     LaunchedEffect(input, imeVisible, state) {
         val open = state == ShellState.CONNECTED
@@ -449,6 +465,8 @@ private fun ShellContent() {
                 Icon(Icons.Outlined.TextIncrease, stringResource(R.string.console_font_bigger), tint = white)
             }
             IconButton(onClick = {
+                typingBeforeTurn = fieldFocused
+                keyboardBeforeTurn = imeVisible
                 landscape = !landscape
                 activity?.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
             }) { Icon(Icons.Outlined.ScreenRotation, stringResource(R.string.console_rotate), tint = white) }
@@ -478,6 +496,7 @@ private fun ShellContent() {
                     .size(1.dp)
                     .alpha(0f)
                     .focusRequester(focus)
+                    .onFocusChanged { fieldFocused = it.isFocused }
                     .onPreviewKeyEvent(::onHardwareKey),
             )
             // Drawn: the field holds this again. Until then it held what was typed.

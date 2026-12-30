@@ -10,6 +10,7 @@ CHECKED
 
 ### Fixed
 - **A disk's graphs can show the last month with large text too.** "Month" had no room on the line and couldn't be tapped.
+- In the shell, typing goes on after the button that turns the page. Before, the typing field lost its place, and with a real keyboard Enter could press Back.
 - **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row.**
 - With large text, titles, names, settings and buttons get more lines instead of ending in dots.
 - The bars at the top and bottom of the screen keep readable icons while a list or menu is open.
